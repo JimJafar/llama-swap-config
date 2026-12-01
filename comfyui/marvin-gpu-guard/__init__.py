@@ -49,8 +49,24 @@ def cards_free_gib():
     return [torch.cuda.mem_get_info(i)[0] / 2**30 for i in range(min(2, torch.cuda.device_count()))]
 
 
+# 2026-12-01: prompts made only of these nodes need at most a few GB and pick a card with room
+# themselves (BEN3 background removal), so they leave llama-swap's models loaded.
+LIGHT_NODES = {
+    "BEN3RemoveBackground", "LoadImage", "SaveImage", "PreviewImage", "JoinImageWithAlpha",
+    "SplitImageWithAlpha", "ImageScale", "ImageScaleBy", "ImageCrop", "PrimitiveInt",
+    "PrimitiveFloat", "PrimitiveBoolean", "PrimitiveString", "PrimitiveStringMultiline",
+}
+
+
+def is_light(json_data):
+    nodes = (json_data.get("prompt") or {}).values()
+    return bool(nodes) and all(n.get("class_type") in LIGHT_NODES for n in nodes)
+
+
 def guard(json_data):
     try:
+        if is_light(json_data):
+            return json_data
         busy = running() & models_on_cards()
         # 2026-11-24: a pinned model (~/llama-swap/pin.sh) keeps its cards; the job queues as is.
         try:
