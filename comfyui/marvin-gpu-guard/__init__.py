@@ -52,7 +52,7 @@ def cards_free_gib():
 # 2026-12-01: prompts made only of these nodes need at most a few GB and pick a card with room
 # themselves (BEN3 background removal), so they leave llama-swap's models loaded.
 LIGHT_NODES = {
-    "BEN3RemoveBackground", "LoadImage", "SaveImage", "PreviewImage", "JoinImageWithAlpha",
+    "BEN3RemoveBackground", "BEN3VideoBackground", "LoadVideo", "LoadImage", "SaveImage", "PreviewImage", "JoinImageWithAlpha",
     "SplitImageWithAlpha", "ImageScale", "ImageScaleBy", "ImageCrop", "PrimitiveInt",
     "PrimitiveFloat", "PrimitiveBoolean", "PrimitiveString", "PrimitiveStringMultiline",
 }
