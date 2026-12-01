@@ -193,13 +193,18 @@ class BEN3VideoBackground:
             vin = inp.streams.video[0]
             vin.thread_type = "AUTO"
             ain = inp.streams.audio[0] if inp.streams.audio else None
-            rate = vin.average_rate or vin.guessed_rate or Fraction(30)
+            # The nominal rate (24, not an average like 575/24 from a dropped frame), and the
+            # input's own time base below, so frame timestamps copy exactly; rounding them
+            # into a coarser time base can give two frames one tick, which the muxer rejects.
+            rate = vin.guessed_rate or vin.base_rate or vin.average_rate or Fraction(30)
             total = vin.frames or (int(float(vin.duration * vin.time_base) * rate) if vin.duration else 0)
             pbar = comfy.utils.ProgressBar(max(total or 0, 1))
             bg = torch.tensor(colour, dtype=torch.float32, device=dev).view(1, 1, 1, 3)
 
             vout = out.add_stream("libx264", rate=rate, options={"crf": "18", "preset": "medium"})
             vout.pix_fmt = "yuv420p"
+            vout.codec_context.time_base = vin.time_base
+            vout.time_base = vin.time_base
             audio = _AudioOut(out, ain) if ain else None
             state = {"started": False, "last_pts": None, "done": 0}
             pending_audio = []   # audio packets that arrive before the video stream is sized
