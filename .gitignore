@@ -14,3 +14,4 @@ llama.log
 maya/token-savings.json
 maya/vision-memory.json
 pinned
+basalt/*.totals.json
