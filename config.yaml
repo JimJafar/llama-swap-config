@@ -330,7 +330,7 @@ models:
     env:
       - FREE_MODELS_NO_ENGINE_WAIT=1
     cmd: >-
-      /home/jim/llama-swap/strata/free-models.sh bge-m3,curator-grooming,curator-harvesting,gemma-4-31B-Q4-MTP,Hemmingway,Swift-1.5-27B-Q6KS
+      /home/jim/llama-swap/strata/free-models.sh bge-m3,curator-grooming,curator-harvesting,gemma-4-31B-Q4-MTP,Hemmingway
       /home/jim/llama-swap/basalt/run-basalt.sh ${PORT} /home/jim/llama-swap/basalt/basalt-q4kxl.json
       GPU-d64df8cf-c877-b43d-d9a5-d6b0e38e504a,GPU-57bbb375-a61a-6662-e9c8-447b948f0833
     # `subagent` (the factory builder role, the librarian curator) moved here from Strata.
@@ -622,113 +622,6 @@ models:
       --port 8080
     cmdStop: docker stop hemmingway
 
-    # --- Swift-1.5-Qwen3.8-27B Q6_K_S (added 2026-09-26) ---
-  # Swift-1.5 = community post-train on the Qwen3.8-27B base (the GGUF's
-  # general.name is "Miroslav 1.0"). Same 2-card pair as Q6KM/Hemmingway:
-  # 3090 + 5070 Ti, no-P2P workaround, tensor mode, full native context.
-  #
-  # VERIFIED in the local GGUF header (2026-09-26; 866 tensors; file COMPLETE --
-  # expected size from the tensor table == actual size, byte-exact): arch
-  # qwen35, 65 blocks (64 + 1 MTP block), head_count 24, head_count_kv 4,
-  # key/value_length 256, full_attention_interval 4, context 262144,
-  # nextn_predict_layers 1, and the SAME 4 head-carrying MTP tensors as
-  # Q6KM/Hemmingway: blk.64.nextn.{eh_proj,enorm,hnorm,shared_head_norm}.
-  # So MTP uses the file's OWN head: no -md, no second file, no extra VRAM
-  # (the Hemmingway measurement put the separate draft at +804 MiB for <5%).
-  # This is structurally the same model as Hemmingway, so that entry is the
-  # right template -- and its arch/flags are already proven on this card pair.
-  #
-  # QUANT: 21.28 GiB of tensor data = Q6_K 19.07 + Q8_0 1.88 + Q4_0 0.22 +
-  # F32 0.10 GiB (24.97B params at Q6_K). K-quants only, so -sm tensor is safe;
-  # the GGML_ASSERT SPLIT_AXIS_UNKNOWN trap is for plain I-quants.
-  #
-  # BUDGET at -c 262144, q8_0 KV. KV is cheap on this hybrid: 16 of 64 layers
-  # carry it (full_attention_interval 4 -> blocks 3,7,...,63) at 4 KV heads x
-  # 256 (k) + 4 x 256 (v) = 2048 elems/layer/token => ~34 KiB/token at q8_0
-  # => ~8.5 GiB for 262144. f16 KV needs 16 GiB and does NOT fit this pair, so
-  # q8_0 here is a requirement, not a preference.
-  #
-  # Anchored on the MEASURED Hemmingway load (same arch, same cards, same
-  # flags, 16.24 GiB): 3090 15201 + 5070 Ti 15167 = 30368 MiB, i.e. ~13.7 GiB
-  # of non-weight overhead (KV + graph reserve + SSM state). Our weights are
-  # 5.04 GiB larger, so Hemmingway's 1.00,1.00 would OOM device1 -- this file
-  # needs the Q6KM-262K weighting.
-  #
-  # SPLIT: 1.00,0.65 -- the value the Q6KM 262K snapshot used for a 22.01 GiB
-  # file at this same context on this same pair. Solving the per-card budget
-  # (3090 <= 21548, 5070 Ti <= 15385 MiB after 1024/512 headroom) gives a
-  # feasible 3090 weight share of 0.58-0.62; 1.00,0.65 = 0.606 and predicts
-  # ~550 MiB free on the 3090 / ~850 MiB on the 5070 Ti. The split is a SHARP
-  # threshold (see the IQ4XS notes), so if graph_reserve OOMs on device1 step
-  # to 1.00,0.60 -- and only then start lowering -c.
-  #
-  # MUST stay in `qwen38-workload` or it will not swap with the other entries
-  # that use these two cards. CAUTION: the persistent `factory-resident`
-  # Q3.8-27B-IQ4XS also owns the 3090 + 5070 Ti; if it is loaded, unload it
-  # first (switch-profile.sh) -- this entry cannot evict a persistent group.
-  Swift-1.5-27B-Q6KS:
-    cmd: |
-      /home/jim/llama-swap/strata/free-models.sh Basalt-Q4KXL,maya-glm,maya-hy4,inkling-2-mini,inkling-2-mini-256k /home/jim/llama-swap/maya/free-comfyui.sh docker run --rm --name swift27b --runtime nvidia --cap-add SYS_ADMIN
-      --ipc=host
-      # CUDA0 = 3090 = --main-gpu 0 (this is also the desktop card, hence the
-      # larger 1024 MiB headroom in the split reasoning), CUDA1 = 5070 Ti.
-      -e CUDA_VISIBLE_DEVICES=GPU-93ab52e5-8e61-197e-880a-aa6af5a13c74,GPU-d64df8cf-c877-b43d-d9a5-d6b0e38e504a
-      -e NCCL_P2P_DISABLE=1 -e NCCL_CUMEM_ENABLE=0
-      -e LD_PRELOAD=/opt/newnccl/libnccl.so.2
-      -v /home/jim/llama-swap/vendor/libnccl.so.2.30.4:/opt/newnccl/libnccl.so.2:ro
-      -p ${PORT}:8080 -v /mnt/data/models:/models
-      # official mainline image: MTP is in mainline since 2026-09-07 and is
-      # ~18% faster there than on the old mostlygeek bundled build.
-      --entrypoint /app/llama-server ghcr.io/ggml-org/llama.cpp:server-cuda13
-      -m /models/Swift-1.5-Qwen3.8-27B-Q6_K_S.gguf
-
-      # fixed chat template (shared with the other Qwen3.8 entries; the file
-      # already sits in /mnt/data/models, so no second mount). A/B: this GGUF
-      # ships its OWN template which also handles reasoning_effort and
-      # preserve_thinking, so if reasoning tags misparse on this fine-tune,
-      # drop both template flags and let the embedded one run.
-      --jinja --chat-template-file /models/qwen_sharp_template_oneline.jinja
-      --chat-template-kwargs "{\"reasoning_effort\":\"medium\"}"
-
-      -ngl 99
-      --flash-attn on
-      -sm tensor
-      --fit off
-      --main-gpu 0
-      -b 2048
-      -c 262144
-      -ctk q8_0
-      -ctv q8_0
-      # -ub 1024 (2026-11-01, EPYC): fits at the same 1.00,0.65 split; 64K prefill 1,024 ->
-      # 1,112 tok/s (+9%), decode unchanged. (Hemmingway: no gain, kept 512. IQ4XS: OOMs at 393K.)
-      -ub 1024
-      -np 1
-      # weighted to the 3090 -- see SPLIT above. 1.00,1.00 (Hemmingway) OOMs
-      # device1 at this file size.
-      --tensor-split 1.00,0.65
-
-      # draft speculation - MTP (the file's OWN nextn head) + ngram
-      --spec-type draft-mtp,ngram-mod
-      --spec-draft-n-max 3
-      --spec-ngram-mod-n-match 24
-      --spec-ngram-mod-n-min 24
-      --spec-ngram-mod-n-max 86
-
-      --temp 1.0
-      --top-p 0.95
-      --top-k 20
-      --min-p 0.0
-      --presence-penalty 0.0
-      --repeat-penalty 1.0
-
-      --reasoning-format deepseek
-      --reasoning on
-      --reasoning-preserve
-
-      --timeout 900
-      --host 0.0.0.0
-      --port 8080
-    cmdStop: docker stop swift27b
 
     # ############ #
     # GEMMA MODELS #
@@ -1418,16 +1311,13 @@ groups:
     # evicts the other members; persistent groups are not evicted (each member unloads
     # Basalt-Q4KXL and maya-glm itself, with free-models.sh). 2026-11-06: Q3.8-27B-Q6KM
     # (now on the 3090 + ZOTAC, group "beside-basalt"), Q3.8-27B-IQ4XS and its DFlash2
-    # twin left; Hemmingway and Swift remain.
+    # twin left; Hemmingway and Swift remain (Swift deleted 2026-12-04).
     members:
       # Hemmingway uses the same 3090 + 5070 Ti pair, so it swaps here.
       # NAME MUST MATCH THE MODEL KEY (`Hemmingway`, near line 844). The old
       # nonexistent name emitted a warning and left llama-swap serving the
       # previous config on reload.
       - Hemmingway
-      # Swift-1.5-27B-Q6KS uses the same 3090 + 5070 Ti pair (and needs the
-      # Q6KM-262K tensor split), so it swaps here too.
-      - Swift-1.5-27B-Q6KS
   "resident":
     swap: false
     exclusive: false
