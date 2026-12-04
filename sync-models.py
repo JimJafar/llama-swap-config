@@ -126,6 +126,7 @@ STRATA_CONFIGS: dict[str, Path] = {
 # entry ("models": [{"max-context": N}]), the v1 one in "engine".
 BASALT_CONFIGS: dict[str, Path] = {
     "Basalt-Q4KXL": Path(__file__).resolve().parent / "basalt" / "basalt-q4kxl.json",
+    "Basalt-Qwen4-35B": Path(__file__).resolve().parent / "basalt" / "basalt-qwen4-35b.json",
 }
 
 

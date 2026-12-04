@@ -83,7 +83,9 @@ hooks:
       # 2026-11-01: the default pair replaced Strata: Basalt-QFN (`subagent`) and maya-glm.
       # 2026-11-04: Basalt-Q4KXL alone (`subagent`), on both Blackwell cards; GLM and
       # DeepSeek load on demand and take every card.
-      - Basalt-Q4KXL
+      # 2026-12-04: Basalt-Qwen4-35B (Qwen4-35B-A3B) instead, on the same two cards, as Jim's
+      # trial default; Basalt-Q4KXL (Flash-Next) stays one request away.
+      - Basalt-Qwen4-35B
       # 2026-11-06: and maya-glm, GLM on the 3090 + ZOTAC beside it (the default pair again).
       - maya-glm
       # 2026-10-30: the dictation and voice-assistant models (whisper-npu-asr, s1-mini,
@@ -184,7 +186,8 @@ preload:
   # and the 27B wants the same 3090 + 5070 Ti that Strata holds.
   # 2026-10-03: Strata-IQ3S while Jim evaluates it (see hooks.on_startup.preload).
   # 2026-11-06: mirrors the real list: Basalt-Q4KXL and maya-glm (Strata-IQ3S was removed).
-  - Basalt-Q4KXL
+  # 2026-12-04: Basalt-Qwen4-35B replaces Basalt-Q4KXL (the trial default).
+  - Basalt-Qwen4-35B
   - maya-glm
 
 models:
@@ -333,8 +336,8 @@ models:
       /home/jim/llama-swap/strata/free-models.sh Basalt-Qwen4-35B,bge-m3,curator-grooming,curator-harvesting,gemma-4-31B-Q4-MTP,Hemmingway
       /home/jim/llama-swap/basalt/run-basalt.sh ${PORT} /home/jim/llama-swap/basalt/basalt-q4kxl.json
       GPU-d64df8cf-c877-b43d-d9a5-d6b0e38e504a,GPU-57bbb375-a61a-6662-e9c8-447b948f0833
-    # `subagent` (the factory builder role, the librarian curator) moved here from Strata.
-    aliases: [subagent]
+    # `subagent` (the factory builder role, the librarian curator) moved here from Strata;
+    # 2026-12-04 it moved on to Basalt-Qwen4-35B (trial). Ask for Basalt-Q4KXL by name.
     filters:
       # RUNAWAY GUARD (carried over from Strata): a request with no max_tokens gets the rest
       # of the 256K context, and the curator sends none. `?` fills only a missing value;
@@ -344,15 +347,10 @@ models:
       setParams:
         "max_tokens?": 16384
         "reasoning_effort?": medium
-      # VOICE (2026-10-13, moved from Strata): Home Assistant's voice assistant asks for
-      # `subagent-voice`, this same loaded model with thinking off (HA's LiteLLM
-      # integration cannot send extra fields itself). setParamsByID creates the alias.
-      setParamsByID:
-        "subagent-voice":
-          reasoning_effort: none
+      # VOICE: `subagent-voice` moved to Basalt-Qwen4-35B with `subagent` (2026-12-04).
 
   Basalt-Qwen4-35B:
-    # TRIAL (2026-12-04): Qwen4-35B-A3B on Basalt main (~/lab/basalt-next, da89c7c), on
+    # THE TRIAL DEFAULT (2026-12-04, preloaded, `subagent`): Qwen4-35B-A3B on Basalt main (~/lab/basalt-next, da89c7c), on
     # Flash-Next's cards: the 5070 Ti main + the MSI 5060 Ti as peer expert tier. Pack
     # ~/lab/models/Qwen4-35B-A3B-NVFP4.basalt (42.3 GiB, converted 2026-12-04 from
     # RadixArk/Qwen4-35B-A3B-NVFP4@7d83fac, Apache-2.0: calibrated expert scales, KLD 0.0196 /
@@ -373,11 +371,16 @@ models:
       /home/jim/llama-swap/strata/free-models.sh Basalt-Q4KXL,bge-m3,curator-grooming,curator-harvesting,gemma-4-31B-Q4-MTP,Hemmingway
       /home/jim/llama-swap/basalt/run-basalt.sh ${PORT} /home/jim/llama-swap/basalt/basalt-qwen4-35b.json
       GPU-d64df8cf-c877-b43d-d9a5-d6b0e38e504a,GPU-57bbb375-a61a-6662-e9c8-447b948f0833
-    aliases: [qwen4]
+    # 2026-12-04: Jim's trial default: `subagent` (factory builder, librarian curator) and
+    # `subagent-voice` (Home Assistant, thinking off) moved here from Basalt-Q4KXL.
+    aliases: [subagent, qwen4]
     filters:
       setParams:
         "max_tokens?": 16384
         "reasoning_effort?": medium
+      setParamsByID:
+        "subagent-voice":
+          reasoning_effort: none
 
     # *** 2026-09-10 CURRENT STATE = the 180K QUICK-TEST PROFILE (authoritative; the
     # historical notes below are STALE). Runs on the 3090 (93ab52e5, 24 GiB, CUDA0 /
