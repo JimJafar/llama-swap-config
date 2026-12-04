@@ -1,0 +1,26 @@
+{
+  "engine": {
+    "expert-cache": "auto",
+    "resident-experts": true
+  },
+  "models": [
+    {
+      "alias": "qwen4-35b-a3b",
+      "gpu": "0,1",
+      "gpu-mode": "peer",
+      "kv": "int8",
+      "max-context": 262144,
+      "model": "/home/jim/lab/models/Qwen4-35B-A3B-NVFP4.basalt",
+      "vision": "dynamic"
+    }
+  ],
+  "server": {
+    "allowed-host": [
+      ".akita-betelgeuse.ts.net",
+      "marvin"
+    ],
+    "host": "127.0.0.1",
+    "port": 8080
+  },
+  "version": 2
+}
