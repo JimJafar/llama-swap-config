@@ -350,7 +350,7 @@ models:
       # VOICE: `subagent-voice` moved to Basalt-Qwen4-35B with `subagent` (2026-12-04).
 
   Basalt-Qwen4-35B:
-    # THE TRIAL DEFAULT (2026-12-04, preloaded, `subagent`): Qwen4-35B-A3B on Basalt main (~/lab/basalt-next, da89c7c), on
+    # THE TRIAL DEFAULT (2026-12-04, preloaded, `subagent`): Qwen4-35B-A3B on Basalt main (~/lab/basalt-next; da89c7c, then 84cc024 from 2026-12-05), on
     # Flash-Next's cards: the 5070 Ti main + the MSI 5060 Ti as peer expert tier. Pack
     # ~/lab/models/Qwen4-35B-A3B-NVFP4.basalt (42.3 GiB, converted 2026-12-04 from
     # RadixArk/Qwen4-35B-A3B-NVFP4@7d83fac, Apache-2.0: calibrated expert scales, KLD 0.0196 /
@@ -361,6 +361,11 @@ models:
     #   5070 Ti + MSI peer 256 / 327 / 221, 9,212
     #   MSI alone          148 / 195 / 130, 4,896
     # Same "basalt" group as Basalt-Q4KXL; each unloads the other when it starts.
+    # 2026-12-05: five SIGSEGVs overnight on da89c7c (long contexts, overlapping requests, the
+    # expert tier swapping): upstream #1305, the adaptive copy worker not joined before its round
+    # reset, fixed in 1c15c2ce; rebuilt at 84cc024. Engine log + crash reports:
+    # ~/.cache/basalt/36b23c8401a4faca/engine.log. strata/ab after: prefill 2,864 / 7,127 / 8,633 /
+    # 8,983, decode code 264 / prose 203 / explain 250 / agent20k 220.
     checkEndpoint: /health
     proxy: http://127.0.0.1:${PORT}
     useModelName: qwen4-35b-a3b
