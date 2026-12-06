@@ -10,6 +10,7 @@
       "alias": "qwen3.8-flash-next-q4kxl",
       "fit-max-tokens": true,
       "gpu": "0,1",
+      "gpu-mode": "peer",
       "kv": "int8",
       "max-context": 262144,
       "model": "/home/jim/lab/models/Qwen3.8-FN-UD-Q4_K_XL-Q8table.basalt",
