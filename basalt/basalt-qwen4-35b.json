@@ -10,7 +10,7 @@
       "gpu-mode": "peer",
       "kv": "int8",
       "max-context": 262144,
-      "model": "/home/jim/lab/models/Qwen4-35B-A3B-NVFP4.basalt",
+      "model": "/mnt/data/models/Qwen4-35B-A3B-Basalt/Qwen4-35B-A3B-NVFP4.basalt",
       "vision": "dynamic"
     }
   ],

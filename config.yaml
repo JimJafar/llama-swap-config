@@ -353,7 +353,12 @@ models:
   Basalt-Qwen4-35B:
     # THE TRIAL DEFAULT (2026-12-04, preloaded, `subagent`): Qwen4-35B-A3B on Basalt main (~/lab/basalt-next; da89c7c, then 84cc024 from 2026-12-05;
     # since 2026-12-06 Basalt 0.7.0 in ~/lab/basalt, shared with Basalt-Q4KXL), on
-    # Flash-Next's cards: the 5070 Ti main + the MSI 5060 Ti as peer expert tier. Pack
+    # Flash-Next's cards: the 5070 Ti main + the MSI 5060 Ti as peer expert tier. Pack since
+    # 2026-12-06: Basalt's published one, /mnt/data/models/Qwen4-35B-A3B-Basalt/Qwen4-35B-A3B-NVFP4.basalt
+    # (32.0 GiB, jesdga/Qwen4-35B-A3B-Basalt@6c7102b, SHA-256 in SHA256SUMS there: calibrated NVFP4
+    # experts, int8 dense projections and head (so the prompt can split across the cards), FP8
+    # hyper-connections, IQ4_NL n-gram table, MTP + DFlash 2 drafters (DFlash 2 on one card only),
+    # vision; KLD 0.072 / top-1 93.7% vs BF16 per Basalt 0.7.0). Before it (deleted):
     # ~/lab/models/Qwen4-35B-A3B-NVFP4.basalt (42.3 GiB, converted 2026-12-04 from
     # RadixArk/Qwen4-35B-A3B-NVFP4@7d83fac, Apache-2.0: calibrated expert scales, KLD 0.0196 /
     # top-1 95.7% vs BF16 per Basalt's docs), MTP drafter with its draft vocabulary, vision.
