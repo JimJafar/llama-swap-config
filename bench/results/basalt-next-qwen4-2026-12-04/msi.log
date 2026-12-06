@@ -1,0 +1,22 @@
+basalt-bench: starting /home/jim/lab/basalt-next/bin/basalt (log: /tmp/basalt-bench-4162978/engine.log)
+basalt-bench: engine: warning: this CPU has no AVX-512: the expert kernels run on AVX-2 (multi-token for the i-quant gate/up rows)
+basalt-bench: loading 19.7 GiB
+basalt-bench: engine: warning: the device-planned MoE tail is off: an expert format the kernels do not cover
+basalt-bench: loading weights 19.7 / 19.7 GiB done (10 s)
+basalt-bench: engine ready in 14 s
+  run 1 conv    146.4 tok/s, 1200 tokens
+  run 1 struct  191.8 tok/s, 7230 tokens
+  run 1 prose   130.2 tok/s, 926 tokens
+  run 1 pp16384 16676 tokens, 4785 t/s engine, 4409 t/s wall
+  run 2 conv    150.1 tok/s, 1200 tokens
+  run 2 struct  198.4 tok/s, 7230 tokens
+  run 2 prose   130.7 tok/s, 1200 tokens
+  run 2 pp16384 16676 tokens, 5008 t/s engine, 4598 t/s wall
+basalt-bench  build da89c7cab4  power limit 150 W
+
+| test      |        t/s | accept % | draft len |
+| --------- | ---------: | -------: | --------: |
+| pp16384   | 4896 ± 157 |        - |         - |
+| tg conv   |    148 ± 3 |     72.2 |      1.54 |
+| tg struct |    195 ± 5 |     74.0 |      2.85 |
+| tg prose  |    130 ± 0 |     62.1 |      1.15 |

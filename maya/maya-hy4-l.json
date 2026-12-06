@@ -1,5 +1,5 @@
 {
- "exe": "/home/jim/lab/maya-ik2/build/maya-hy4",
+ "exe": "/home/jim/lab/project-maya/build/maya-hy4",
  "args": [
   "--pack",
   "/mnt/data/models/Hy4-Flash-Maya-L/maya-hy4",
@@ -8,7 +8,7 @@
   "--drafting",
   "auto"
  ],
- "cwd": "/home/jim/lab/maya-ik2",
+ "cwd": "/home/jim/lab/project-maya",
  "tokenizer": "/mnt/data/models/Hy4-Flash-Maya-L/maya-hy4/tokenizer",
  "model_name": "hy4-flash",
  "gpu": [
@@ -25,7 +25,7 @@
   "/opt/cuda/targets/x86_64-linux/lib"
  ],
  "fit_max_tokens": true,
- "log": "/home/jim/lab/maya-ik2/maya-hy4-l.log",
+ "log": "/home/jim/lab/project-maya/maya-hy4-l.log",
  "installer": {
   "family": "hy4",
   "hy4_quant": "maya-l",

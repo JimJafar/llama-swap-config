@@ -312,6 +312,7 @@ models:
     # pinned in RAM, the n-gram table read from the SSD (--ple-io direct: no RAM; locked in
     # RAM, 53 GB with memlock raised, it measured the same within noise). The MSI left 2 GiB
     # free for bge-m3 (peer-reserve-mib) until markdown-rag was retired on 2026-11-04.
+    # Engine: ~/lab/basalt, Basalt 0.7.0 (bf55f01d) since 2026-12-06, the build Basalt-Qwen4-35B uses.
     # Measured (strata/ab/bench.py, Basalt 463d92e): prefill
     # 901 / 1,811 / 3,805 / 4,005 tok/s at 1K / 4K / 16K / 32K; decode code 197, prose 150,
     # explain 156, 20K agent 151; Basalt 0.2.1 (bbf2f5b) the same within noise: 949 / 1,799 /
@@ -350,7 +351,8 @@ models:
       # VOICE: `subagent-voice` moved to Basalt-Qwen4-35B with `subagent` (2026-12-04).
 
   Basalt-Qwen4-35B:
-    # THE TRIAL DEFAULT (2026-12-04, preloaded, `subagent`): Qwen4-35B-A3B on Basalt main (~/lab/basalt-next; da89c7c, then 84cc024 from 2026-12-05), on
+    # THE TRIAL DEFAULT (2026-12-04, preloaded, `subagent`): Qwen4-35B-A3B on Basalt main (~/lab/basalt-next; da89c7c, then 84cc024 from 2026-12-05;
+    # since 2026-12-06 Basalt 0.7.0 in ~/lab/basalt, shared with Basalt-Q4KXL), on
     # Flash-Next's cards: the 5070 Ti main + the MSI 5060 Ti as peer expert tier. Pack
     # ~/lab/models/Qwen4-35B-A3B-NVFP4.basalt (42.3 GiB, converted 2026-12-04 from
     # RadixArk/Qwen4-35B-A3B-NVFP4@7d83fac, Apache-2.0: calibrated expert scales, KLD 0.0196 /
@@ -371,7 +373,6 @@ models:
     useModelName: qwen4-35b-a3b
     env:
       - FREE_MODELS_NO_ENGINE_WAIT=1
-      - BASALT_DIR=/home/jim/lab/basalt-next
     cmd: >-
       /home/jim/llama-swap/strata/free-models.sh Basalt-Q4KXL,bge-m3,curator-grooming,curator-harvesting,gemma-4-31B-Q4-MTP,Hemmingway
       /home/jim/llama-swap/basalt/run-basalt.sh ${PORT} /home/jim/llama-swap/basalt/basalt-qwen4-35b.json
@@ -517,8 +518,8 @@ models:
   # /mnt/data/models/inkling, SHA-256 checked
   # (SHA256SUMS there).
   # ENGINE: Project Maya's maya-ik2, since 2026-11-25 from the main checkout ~/lab/project-maya
-  # (v1.1.81, where Inkling is a supported model; 2026-11-21..25 a hand-built v1.1.72 worktree
-  # at ~/lab/maya-ik2, which maya-hy4 still uses). Set up by Maya itself:
+  # (v1.1.81, where Inkling is a supported model; v1.2.1 since 2026-12-06; 2026-11-21..25 a
+  # hand-built v1.1.72 worktree at ~/lab/maya-ik2, since removed). Set up by Maya itself:
   #   ./maya.sh --setup --model inkling-2-mini --model-dir /mnt/data/models/inkling --gpu 2
   #     --context 262144 --no-start --yes --plain   (writes maya-inkling-2-mini.json there)
   # The run configs are maya/maya-ik2-mini*.json here (run-maya.sh). Tokenizer:
@@ -1205,7 +1206,7 @@ models:
     #   (vLLM TP + the -sm tensor TP entry, pinned to idx 1,2) coexist with it fine.   #
     # ############################################################################## #
   # --- Project Maya (2026-10-30): its own engines for the two big MoE models ---
-  # ~/lab/project-maya (v1.1.20), started by maya/run-maya.sh, which maps GPU UUIDs to
+  # ~/lab/project-maya (v1.1.20; v1.2.1 since 2026-12-06), started by maya/run-maya.sh, which maps GPU UUIDs to
   # nvidia-smi numbers (skipping cards that aren't installed), then runs Maya's server. Maya pins most of the free RAM while loaded.
   # Each split lists the cards in the order Maya's setup chose them.
   maya-glm:
@@ -1285,7 +1286,9 @@ models:
     # table read from the SSD; Tencent Hy License) as Project Maya's own Maya-L quant (IQ4_XS,
     # 4-bit experts, 89.5 GB + the 63.4 GB table, from peasantsmith/Hy4-Flash-Maya-GGUF,
     # SHA-256 checked: SHA256SUMS in /mnt/data/models/Hy4-Flash-Maya-L) on maya-hy4, built in
-    # the ~/lab/maya-ik2 worktree (Maya v1.1.72) for sm_86 + sm_120. The MTP draft block
+    # the ~/lab/maya-ik2 worktree (Maya v1.1.72) for sm_86 + sm_120; since 2026-12-06 from the
+    # main checkout ~/lab/project-maya (v1.2.1) like the other Maya entries (the worktree is gone;
+    # its data/hy4-* measurements were copied over). The MTP draft block
     # (7.5 GB) is in ~/lab/models/Hy4-Flash, symlinked into the model folder (/mnt/data was
     # full). Pack: tools/hy4/pack_gguf.py (an index, no weights copied).
     # Chosen over Basalt's NVFP4 pack (2026-11-21): on Basalt's community rig (5090 + 5060 Ti)
@@ -1294,15 +1297,13 @@ models:
     # On the 3090 + ZOTAC beside Basalt, as maya-glm (group "beside-basalt"): 38.3 GB of VRAM,
     # 2,747 of 20,992 routed experts in VRAM (13%), the rest on 24 CPU threads from RAM.
     # First start measured drafting (MTP 33 vs DFly2 28 tok/s: MTP kept) and the prompt
-    # route, once (data/ in the worktree).
+    # route, once (data/ in the checkout).
     # Measured 2026-11-22 (streamed, first start, HY4_HOT still learning): code 28.4 tok/s,
     # prose 24.6, short answers ~34; a 26K-token prompt read at 311 tok/s (84 s), 28 after it;
     # pictures work. Thinking: high (default) or off (reasoning_effort none).
     checkEndpoint: /v1/models
     proxy: http://127.0.0.1:${PORT}
     useModelName: hy4-flash
-    env:
-      - MAYA_DIR=/home/jim/lab/maya-ik2
     cmd: >-
       /home/jim/llama-swap/maya/free-comfyui.sh
       /home/jim/llama-swap/maya/run-maya.sh ${PORT} /home/jim/llama-swap/maya/maya-hy4-l.json --max-context 262144
