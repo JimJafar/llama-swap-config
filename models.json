@@ -6,29 +6,6 @@
       "apiKey": "llama-swap",
       "models": [
         {
-          "id": "subagent",
-          "input": [
-            "text",
-            "image"
-          ],
-          "contextWindow": 262144,
-          "maxTokens": 249036,
-          "reasoning": true,
-          "thinkingLevelMap": {
-            "off": "off",
-            "minimal": null,
-            "low": "low",
-            "medium": "medium",
-            "high": null,
-            "xhigh": "xhigh",
-            "max": null
-          },
-          "compat": {
-            "supportsDeveloperRole": false,
-            "thinkingFormat": "openai"
-          }
-        },
-        {
           "id": "Basalt-Q4KXL",
           "input": [
             "text",
@@ -52,7 +29,7 @@
           }
         },
         {
-          "id": "qwen4",
+          "id": "subagent",
           "input": [
             "text",
             "image"
