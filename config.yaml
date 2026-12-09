@@ -316,7 +316,9 @@ models:
     # pinned in RAM, the n-gram table read from the SSD (--ple-io direct: no RAM; locked in
     # RAM, 53 GB with memlock raised, it measured the same within noise). The MSI left 2 GiB
     # free for bge-m3 (peer-reserve-mib) until markdown-rag was retired on 2026-11-04.
-    # Engine: ~/lab/basalt, Basalt 0.7.0 (bf55f01d) since 2026-12-06, the build Basalt-Qwen4-35B uses.
+    # Engine: ~/lab/basalt, Basalt 0.7.2 (c696074aa1) since 2026-12-09 (0.7.0, bf55f01d, from 2026-12-06),
+    # the build Basalt-Qwen4-35B uses. 0.7.2 defaults --max-running to 1 (0.7.0 made 64 slots); neither
+    # config sets it, so each Basalt entry serves one request at a time (Jim's call, 2026-12-09).
     # 0.7.0 needs "gpu-mode": "peer" in basalt-q4kxl.json (a two-card "gpu" without one is refused).
     # strata/ab on 0.7.0 (2026-12-06, 5070 Ti + MSI) against 0.3.1 (2026-11-06): prefill 984 / 1,752 /
     # 2,837 / 3,558 at 1K / 4K / 16K / 32K (was 911 / 1,797 / 3,801 / 4,610: long prompts -23..25%),
@@ -366,7 +368,7 @@ models:
   Basalt-Qwen4-35B:
     # TRIAL (2026-12-04..06 the preloaded default with `subagent`; since 2026-12-06 on demand by
     # name or `qwen4`, `subagent` back on Basalt-Q4KXL): Qwen4-35B-A3B on Basalt main (~/lab/basalt-next; da89c7c, then 84cc024 from 2026-12-05;
-    # since 2026-12-06 Basalt 0.7.0 in ~/lab/basalt, shared with Basalt-Q4KXL), on
+    # since 2026-12-06 Basalt 0.7.0, since 2026-12-09 0.7.2, in ~/lab/basalt, shared with Basalt-Q4KXL), on
     # Flash-Next's cards: the 5070 Ti main + the MSI 5060 Ti as peer expert tier. Pack since
     # 2026-12-06: Basalt's published one, /mnt/data/models/Qwen4-35B-A3B-Basalt/Qwen4-35B-A3B-NVFP4.basalt
     # (32.0 GiB, jesdga/Qwen4-35B-A3B-Basalt@6c7102b, SHA-256 in SHA256SUMS there: calibrated NVFP4
