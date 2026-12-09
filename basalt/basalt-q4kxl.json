@@ -13,7 +13,7 @@
       "gpu-mode": "peer",
       "kv": "int8",
       "max-context": 262144,
-      "max-running": 4,
+      "max-running": 2,
       "model": "/home/jim/lab/models/Qwen3.8-FN-UD-Q4_K_XL-Q8table.basalt",
       "vision": "dynamic"
     }
