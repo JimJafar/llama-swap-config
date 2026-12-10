@@ -87,7 +87,8 @@ hooks:
       # trial default; Basalt-Q4KXL (Flash-Next) stays one request away.
       # 2026-12-06: back to Basalt-Q4KXL (`subagent` again); Basalt-Qwen4-35B on demand by name.
       # 2026-12-08: Basalt-Qwen4-35B again, with `subagent` (Jim's call); Basalt-Q4KXL on demand.
-      - Basalt-Qwen4-35B
+      # 2026-12-10: back to Basalt-Q4KXL (`subagent` on Flash-Next, Jim's call); Basalt-Qwen4-35B on demand.
+      - Basalt-Q4KXL
       # 2026-11-06: and maya-glm, GLM on the 3090 + ZOTAC beside it (the default pair again).
       - maya-glm
       # 2026-10-30: the dictation and voice-assistant models (whisper-npu-asr, s1-mini,
@@ -191,7 +192,8 @@ preload:
   # 2026-12-04: Basalt-Qwen4-35B replaces Basalt-Q4KXL (the trial default).
   # 2026-12-06: Basalt-Q4KXL again (`subagent` is back on Flash-Next).
   # 2026-12-08: Basalt-Qwen4-35B again (`subagent` back on Qwen4).
-  - Basalt-Qwen4-35B
+  # 2026-12-10: Basalt-Q4KXL again (`subagent` back on Flash-Next).
+  - Basalt-Q4KXL
   - maya-glm
 
 models:
@@ -352,7 +354,8 @@ models:
       GPU-d64df8cf-c877-b43d-d9a5-d6b0e38e504a,GPU-57bbb375-a61a-6662-e9c8-447b948f0833
     # `subagent` (the factory builder role, the librarian curator) moved here from Strata;
     # 2026-12-04 it moved on to Basalt-Qwen4-35B (trial); 2026-12-06 back here (Jim's call);
-    # 2026-12-08 on Basalt-Qwen4-35B again. Ask for Basalt-Q4KXL by name.
+    # 2026-12-08 on Basalt-Qwen4-35B again; 2026-12-10 back here (Jim's call).
+    aliases: [subagent]
     filters:
       # RUNAWAY GUARD (carried over from Strata): a request with no max_tokens gets the rest
       # of the 256K context, and the curator sends none. `?` fills only a missing value;
@@ -366,7 +369,11 @@ models:
       # `subagent-voice`, this same loaded model with thinking off (HA's LiteLLM
       # integration cannot send extra fields itself). setParamsByID creates the alias.
       # 2026-12-04..06 on Basalt-Qwen4-35B with `subagent`, back here until 2026-12-08, then
-      # on Basalt-Qwen4-35B again (the two entries share cards, so the alias follows `subagent`).
+      # on Basalt-Qwen4-35B again until 2026-12-10, back here since (the two entries share cards,
+      # so the alias follows `subagent`).
+      setParamsByID:
+        "subagent-voice":
+          reasoning_effort: none
 
   Basalt-Qwen4-35B:
     # TRIAL (2026-12-04..06 the preloaded default with `subagent`; since 2026-12-06 on demand by
@@ -403,23 +410,17 @@ models:
       GPU-d64df8cf-c877-b43d-d9a5-d6b0e38e504a,GPU-57bbb375-a61a-6662-e9c8-447b948f0833
     # 2026-12-04..06: Jim's trial default, with `subagent` (factory builder, librarian curator)
     # and `subagent-voice` (Home Assistant, thinking off); both on Basalt-Q4KXL 2026-12-06..08,
-    # and back here since 2026-12-08 (Jim's call).
-    aliases: [subagent, qwen4]
+    # back here 2026-12-08..10, and on Basalt-Q4KXL again since 2026-12-10 (Jim's call).
+    # On demand by name or `qwen4`.
+    aliases: [qwen4]
     filters:
       setParams:
         "max_tokens?": 16384
         "reasoning_effort?": medium
       # Sampling: Basalt's defaults are the checkpoint's generation_config (temperature 1.0,
       # top_p 0.95, top_k 20, min_p 0), Qwen's thinking-mode recommendation. Thinking off wants
-      # temperature 0.7, top_p 0.8, top_k 20, presence_penalty 1.5 (Qwen4 model card), so the
-      # voice alias sets those; a client's own values still win.
-      setParamsByID:
-        "subagent-voice":
-          reasoning_effort: none
-          "temperature?": 0.7
-          "top_p?": 0.8
-          "top_k?": 20
-          "presence_penalty?": 1.5
+      # temperature 0.7, top_p 0.8, top_k 20, presence_penalty 1.5 (Qwen4 model card); while it
+      # held `subagent-voice` (2026-12-04..06, 2026-12-08..10) that alias set those here.
 
     # *** 2026-09-10 CURRENT STATE = the 180K QUICK-TEST PROFILE (authoritative; the
     # historical notes below are STALE). Runs on the 3090 (93ab52e5, 24 GiB, CUDA0 /
