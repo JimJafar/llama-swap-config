@@ -14,7 +14,7 @@
   "--ablate-default",
   "off",
   "--parallel",
-  "3",
+  "2",
   "--mmap-experts",
   "off"
  ],
