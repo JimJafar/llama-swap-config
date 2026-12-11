@@ -899,6 +899,8 @@ models:
     aliases: [voice-agent]
 
   h2o-lightning-4b:
+    # ttl 300 (2026-12-11, Jim's call): unloads after 5 idle minutes instead of staying loaded.
+    ttl: 300
     cmd: |
       docker run --rm --name h2olightning --runtime nvidia --cap-add SYS_ADMIN
       -e CUDA_VISIBLE_DEVICES=GPU-af5bd53f-a1ca-d807-1ae2-7f5ef261fe1a
@@ -1020,6 +1022,8 @@ models:
     # or stt); response_format json, text or verbose_json (segments). Group "cpu-tts".
     # MEASURED 2026-11-19: 29.5 s clip in 0.69 s warm (16 threads).
   parakeet-cpu:
+    # ttl 300 (2026-12-11, Jim's call): unloads after 5 idle minutes instead of staying loaded.
+    ttl: 300
     aliases:
       - stt
     checkEndpoint: /health
