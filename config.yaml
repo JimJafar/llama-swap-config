@@ -1112,33 +1112,9 @@ models:
       GPU-93ab52e5-8e61-197e-880a-aa6af5a13c74 GPU-d64df8cf-c877-b43d-d9a5-d6b0e38e504a
       GPU-af5bd53f-a1ca-d807-1ae2-7f5ef261fe1a GPU-57bbb375-a61a-6662-e9c8-447b948f0833
 
-  maya-hy4:
-    # 2026-11-22: Tencent Hy4-flash (220B, ~12B active, 512 experts, 63 GB n-gram "Engram"
-    # table read from the SSD; Tencent Hy License) as Project Maya's own Maya-L quant (IQ4_XS,
-    # 4-bit experts, 89.5 GB + the 63.4 GB table, from peasantsmith/Hy4-Flash-Maya-GGUF,
-    # SHA-256 checked: SHA256SUMS in /mnt/data/models/Hy4-Flash-Maya-L) on maya-hy4, built in
-    # the ~/lab/maya-ik2 worktree (Maya v1.1.72) for sm_86 + sm_120; since 2026-12-06 from the
-    # main checkout ~/lab/project-maya (v1.2.1) like the other Maya entries (the worktree is gone;
-    # its data/hy4-* measurements were copied over). The MTP draft block
-    # (7.5 GB) is in ~/lab/models/Hy4-Flash, symlinked into the model folder (/mnt/data was
-    # full). Pack: tools/hy4/pack_gguf.py (an index, no weights copied).
-    # Chosen over Basalt's NVFP4 pack (2026-11-21): on Basalt's community rig (5090 + 5060 Ti)
-    # Hy4-flash decodes ~3x slower than Qwen3.8-Flash-Next (155 vs 504 tok/s) and is not
-    # clearly more capable, so it is an extra option here, not the subagent.
-    # On the 3090 + ZOTAC beside Basalt, as maya-glm (group "beside-basalt"): 38.3 GB of VRAM,
-    # 2,747 of 20,992 routed experts in VRAM (13%), the rest on 24 CPU threads from RAM.
-    # First start measured drafting (MTP 33 vs DFly2 28 tok/s: MTP kept) and the prompt
-    # route, once (data/ in the checkout).
-    # Measured 2026-11-22 (streamed, first start, HY4_HOT still learning): code 28.4 tok/s,
-    # prose 24.6, short answers ~34; a 26K-token prompt read at 311 tok/s (84 s), 28 after it;
-    # pictures work. Thinking: high (default) or off (reasoning_effort none).
-    checkEndpoint: /v1/models
-    proxy: http://127.0.0.1:${PORT}
-    useModelName: hy4-flash
-    cmd: >-
-      /home/jim/llama-swap/maya/free-comfyui.sh
-      /home/jim/llama-swap/maya/run-maya.sh ${PORT} /home/jim/llama-swap/maya/maya-hy4-l.json --max-context 262144
-      GPU-93ab52e5-8e61-197e-880a-aa6af5a13c74 GPU-af5bd53f-a1ca-d807-1ae2-7f5ef261fe1a
+  # maya-hy4 (Tencent Hy4-flash, Maya-L IQ4_XS) removed 2026-12-11 with its files, Jim's call. Last
+  # benchmark (Maya 1.2.1, bench/results/llm-maya-hy4-1.2.1-2026-12-11.jsonl): essay 31.7 tok/s,
+  # 29.8K prompt read at 381 tok/s, 41.0 tok/s after it.
 
 groups:
   "basalt":
@@ -1238,5 +1214,3 @@ groups:
       - maya-glm
       - Q3.8-27B-Q6KM
       - maya-deepseek
-      # 2026-11-22: Hy4-flash (Maya-L) on the 3090 + ZOTAC.
-      - maya-hy4
