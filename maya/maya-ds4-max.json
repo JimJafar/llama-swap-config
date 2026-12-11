@@ -13,6 +13,8 @@
   "/mnt/data/models/refusal-directions/DeepSeek-V4.1-Flash-refusal-direction.gguf",
   "--ablate-default",
   "off",
+  "--parallel",
+  "3",
   "--mmap-experts",
   "off"
  ],
