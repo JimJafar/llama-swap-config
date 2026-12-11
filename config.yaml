@@ -349,7 +349,7 @@ models:
     env:
       - FREE_MODELS_NO_ENGINE_WAIT=1
     cmd: >-
-      /home/jim/llama-swap/strata/free-models.sh Basalt-Qwen4-35B,bge-m3,curator-grooming,curator-harvesting,gemma-4-31B-Q4-MTP,Hemmingway
+      /home/jim/llama-swap/strata/free-models.sh Basalt-Qwen4-35B,bge-m3,curator-grooming,curator-harvesting,gemma-4-31B-Q4-MTP
       /home/jim/llama-swap/basalt/run-basalt.sh ${PORT} /home/jim/llama-swap/basalt/basalt-q4kxl.json
       GPU-d64df8cf-c877-b43d-d9a5-d6b0e38e504a,GPU-57bbb375-a61a-6662-e9c8-447b948f0833
     # `subagent` (the factory builder role, the librarian curator) moved here from Strata;
@@ -405,7 +405,7 @@ models:
     env:
       - FREE_MODELS_NO_ENGINE_WAIT=1
     cmd: >-
-      /home/jim/llama-swap/strata/free-models.sh Basalt-Q4KXL,bge-m3,curator-grooming,curator-harvesting,gemma-4-31B-Q4-MTP,Hemmingway
+      /home/jim/llama-swap/strata/free-models.sh Basalt-Q4KXL,bge-m3,curator-grooming,curator-harvesting,gemma-4-31B-Q4-MTP
       /home/jim/llama-swap/basalt/run-basalt.sh ${PORT} /home/jim/llama-swap/basalt/basalt-qwen4-35b.json
       GPU-d64df8cf-c877-b43d-d9a5-d6b0e38e504a,GPU-57bbb375-a61a-6662-e9c8-447b948f0833
     # 2026-12-04..06: Jim's trial default, with `subagent` (factory builder, librarian curator)
@@ -429,7 +429,7 @@ models:
     # GiB used (~1.55 GiB free). MTP + ngram unchanged. Weights 22019 MiB + mmproj 889 +
     # MTP draft 1307.
     # CORRECTION 2026-09-21: "MTP draft 1307" is the draft FILE size, NOT its VRAM cost.
-    # Measured on the Hemmingway entry by loading with/without -md and diffing nvidia-smi,
+    # Measured on the Hemmingway entry (removed 2026-12-11) by loading with/without -md and diffing nvidia-smi,
     # the same qwen3.8-mtp-Q4_0.gguf costs 804 MiB of VRAM total (~402 MiB per card), because
     # the draft borrows the target's embeddings and lm head so part of the file never loads.
     # BUDGET 804 MiB, NOT 1307. Also note qwen35 files carry their own nextn head, so this
@@ -594,105 +594,7 @@ models:
       /home/jim/llama-swap/maya/run-maya.sh ${PORT} /home/jim/llama-swap/maya/maya-ik2-mini-256k.json --max-context 262144
       GPU-93ab52e5-8e61-197e-880a-aa6af5a13c74
 
-  # --- Altworld/Hemmingway-1 (added 2026-09-21) ---
-  # A prose-writing fine-tune of Qwen3.8-27B, Apache-2.0. bartowski imatrix Q4_K_M
-  # (17.44 GB / 16.24 GiB), quantized with llama.cpp b10964. Built on the same base as
-  # Q3.8-27B-* so this entry is a copy of Q3.8-27B-Q6KM with the deltas called out below.
-  #
-  # VERIFIED in the local GGUF header (2026-09-21): arch qwen35, 65 blocks, head_count 24,
-  # head_count_kv 4, key/value_length 256, full_attention_interval 4, context 262144,
-  # size_label 27B -- and the SAME 4 head-carrying MTP tensors the Q6KM entry documents:
-  # blk.64.nextn.{eh_proj,enorm,hnorm,shared_head_norm} with nextn_predict_layers=1. So MTP
-  # needs no separate export; the quants ship it, per the bartowski card.
-  #
-  # MTP MEASURED 2026-09-21 (same model, same prompt, two ways):
-  #   --spec-type draft-mtp alone : 68.88 t/s, draft 240/131 (54.6%) -- uses the file's OWN
-  #                                 nextn head; the log confirms "creating MTP draft context
-  #                                 against the target model".
-  #   + -md qwen3.8-mtp-Q4_0.gguf : 71.98 t/s, draft 234/133 (56.8%)
-  # Both work, but -md IS DELIBERATELY OMITTED here. Two reasons:
-  #  1. The gain above is ONE ~211-token run -- inside noise, and under 5%.
-  #  2. It costs real VRAM, which this entry cannot spare. MEASURED 2026-09-21 by loading
-  #     these same flags twice with only -md differing and diffing nvidia-smi after a full
-  #     load (so the draft's KV + compute buffers are included):
-  #         no -md  : 3090 15201 MiB + 5070 Ti 15167 MiB = 30368 MiB
-  #         with -md : 3090 15603 MiB + 5070 Ti 15569 MiB = 31172 MiB
-  #         => -md costs 804 MiB TOTAL, ~402 MiB PER CARD, split evenly.
-  #     The draft FILE is 1307 MiB, but only ~804 MiB reaches VRAM because the draft BORROWS
-  #     the target's embeddings and lm head (branch commit "llama: let an MTP draft borrow the
-  #     target's embeddings and lm head"), so that portion is never loaded.
-  #     At --fit off / --tensor-split 1.00,1.00 the 5070 Ti is the wall, so 402 MiB there is
-  #     the difference between ~537 MiB and ~939 MiB free -- a materially safer margin.
-  # Head-carrying MTP costs ZERO extra VRAM: the 4 nextn tensors are already inside the model
-  # file, so this needs no second file and no second bind mount.
-  # To re-enable the separate draft, restore the -md line AND `-v /mnt/data/models:/shared`.
-  #
-  # DELIBERATE OMISSIONS vs the 27B entries:
-  #   --mmproj          : the model card lists "Input support: text". The Qwen3.8 vision
-  #                       projector is not part of this fine-tune.
-  #   -c 240000 (Q6KM)  : that cap exists to fit a 23 GB Q6_K. This file is 16.24 GiB, so the
-  #                       full native 262144 is attempted here.
-  #   --reasoning-budget -1 : Q6KM sets it (unlimited). Left OFF because a measured run on this
-  #                       family with unlimited budget spent the whole allowance inside
-  #                       reasoning and emitted no content tokens. Remove if you want it.
-  #
-  # Same 2-card pair (3090 + 5070 Ti) and the same no-P2P workaround as Q3.8-27B-Q6KM, so it
-  # MUST stay in the `qwen38-workload` group or it will not swap.
-  Hemmingway:
-    cmd: |
-      /home/jim/llama-swap/strata/free-models.sh Basalt-Q4KXL,Basalt-Qwen4-35B,maya-glm,maya-hy4,inkling-2-mini,inkling-2-mini-256k /home/jim/llama-swap/maya/free-comfyui.sh docker run --rm --name hemmingway --runtime nvidia --cap-add SYS_ADMIN
-      --ipc=host
-      -e CUDA_VISIBLE_DEVICES=GPU-93ab52e5-8e61-197e-880a-aa6af5a13c74,GPU-d64df8cf-c877-b43d-d9a5-d6b0e38e504a
-      -e NCCL_P2P_DISABLE=1 -e NCCL_CUMEM_ENABLE=0
-      -e LD_PRELOAD=/opt/newnccl/libnccl.so.2
-      -v /home/jim/llama-swap/vendor/libnccl.so.2.30.4:/opt/newnccl/libnccl.so.2:ro
-      -p ${PORT}:8080 -v /mnt/data/models:/models
-      --entrypoint /app/llama-server ghcr.io/ggml-org/llama.cpp:server-cuda13
-      -m /models/Altworld_Hemmingway-1-Q4_K_M.gguf
-
-      --jinja --chat-template-file /models/qwen_sharp_template_oneline.jinja
-      --chat-template-kwargs "{\"reasoning_effort\":\"medium\"}"
-
-      -ngl 99
-      --flash-attn on
-      -sm tensor
-      --fit off
-      --main-gpu 0
-      -b 2048
-      -c 262144
-      -ctk q8_0
-      -ctv q8_0
-      # -ub 1024 tried 2026-11-01 (EPYC): needs split 1.00,0.95, prefill +0.5%, decode -4%: kept 512.
-      -ub 512
-      -np 1
-      # 1.00,1.00 is the balance point for this card pair -- the Q3.8-27B-IQ4XS notes record
-      # that the split is a SHARP threshold (0.99,1.01 overloads the desktop-carrying 5070).
-      # If graph_reserve OOMs on device1, step -c down (196608 -> 131072) OR weight away from
-      # the 5070 with 1.00,0.80 as Q6KM does.
-      --tensor-split 1.00,1.00
-
-      --spec-type draft-mtp,ngram-mod
-      --spec-draft-n-max 3
-      --spec-ngram-mod-n-match 24
-      --spec-ngram-mod-n-min 24
-      --spec-ngram-mod-n-max 86
-
-      --temp 1.0
-      --top-p 0.95
-      --top-k 20
-      --min-p 0.0
-      --presence-penalty 0.0
-      --repeat-penalty 1.0
-
-      --reasoning-format deepseek
-      --reasoning on
-      --reasoning-preserve
-
-      --timeout 900
-      --host 0.0.0.0
-      --port 8080
-    cmdStop: docker stop hemmingway
-
+  # Hemmingway (Altworld/Hemmingway-1, Qwen3.8-27B prose fine-tune) removed 2026-12-11 with its GGUF.
 
     # ############ #
     # GEMMA MODELS #
@@ -1376,21 +1278,8 @@ groups:
   # entry on 2026-10-06. Still ungrouped and carrying the same hazard:
   # gemma-4-31B-Q4-MTP and the
   # two curator entries. Give them a group if they start evicting residents.
-  "qwen38-workload":
-    swap: true
-    exclusive: false
-    persistent: false
-    # The models on the 3090 + 5070 Ti, so they swap with each other. Requesting a member
-    # evicts the other members; persistent groups are not evicted (each member unloads
-    # Basalt-Q4KXL and maya-glm itself, with free-models.sh). 2026-11-06: Q3.8-27B-Q6KM
-    # (now on the 3090 + ZOTAC, group "beside-basalt"), Q3.8-27B-IQ4XS and its DFlash2
-    # twin left; Hemmingway and Swift remain (Swift deleted 2026-12-04).
-    members:
-      # Hemmingway uses the same 3090 + 5070 Ti pair, so it swaps here.
-      # NAME MUST MATCH THE MODEL KEY (`Hemmingway`, near line 844). The old
-      # nonexistent name emitted a warning and left llama-swap serving the
-      # previous config on reload.
-      - Hemmingway
+  # "qwen38-workload" (the 3090 + 5070 Ti swap group) was removed 2026-12-11 with its last
+  # member, Hemmingway.
   "resident":
     swap: false
     exclusive: false
