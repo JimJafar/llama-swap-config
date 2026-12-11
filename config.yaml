@@ -160,7 +160,7 @@ hooks:
 #   s1-mini (~1.5 GiB) and chatterbox-turbo (~1.6 GiB) remain loaded here.
 #   Gemma E4B's -c 102400 was sized to fit beside the four-GPU Tabby Qwen EXL3
 #   entry's 7.5 GiB ZOTAC split; that entry was deleted 2026-10-06.
-#   qwen-clean-2b and parakeet-asr remain unlisted, on-demand fallbacks.
+#   qwen-clean-2b remains an unlisted, on-demand fallback (parakeet-asr removed 2026-12-11).
 #   Other profiles exclude af5bd53f.
 #   Five former ZOTAC models moved to MSI on 2026-09-12.
 ##################################################################################
@@ -172,8 +172,8 @@ preload:
   # Large GPU models are loaded on demand so whole-machine models such as
   # Qwen3.8-Flash-Next can fit without startup contention.
   #
-  # ZOTAC hosts voice services. qwen-clean-2b and parakeet-asr are on-demand
-  # fallbacks. Other profiles stay pinned away from this card.
+  # ZOTAC hosts voice services. qwen-clean-2b is an on-demand
+  # fallback. Other profiles stay pinned away from this card.
   # A preloaded model must be in a persistent group, or it can be evicted.
   #
   # NOTE: `preload` only works for CHAT-shaped backends. llama-swap warms a preloaded
@@ -682,21 +682,8 @@ models:
     # take whatever port llama-swap hands out.
     proxy: http://127.0.0.1:5823
 
-      # --- ASR FALLBACK: NVIDIA Parakeet TDT 0.6B (ONNX) via achetronic/parakeet ------------
-      # Kept OUT of the dictation group since 2026-08-04: it needs the ZOTAC (GPU 0), which
-      # defeats the NPU ASR's GPU-freedom. Load on demand (model=parakeet-asr) if the NPU
-      # server is down or its quality gap matters. OpenAI-compatible, English, lowest WER of
-      # all ASR options. The :latest-cuda image SHIPS the model built in (fp32 ~2.5 GB); pass
-      # `language=en` per request. Server listens on :5092.
-  parakeet-asr:
-    checkEndpoint: none
-    unlisted: true
-    cmd: |
-      docker run --rm --name parakeet --runtime nvidia
-      -e CUDA_VISIBLE_DEVICES=GPU-af5bd53f-a1ca-d807-1ae2-7f5ef261fe1a
-      -p ${PORT}:5092
-      ghcr.io/achetronic/parakeet:latest-cuda
-    cmdStop: docker stop parakeet
+    # parakeet-asr (Parakeet TDT 0.6B in achetronic/parakeet on the ZOTAC, the GPU ASR fallback)
+    # removed 2026-12-11 (Jim's call). parakeet-cpu (`stt`) remains.
 
     # --- MOSS-Transcribe-Diarize 0.9B (PARKED 2026-10-18, revisit after the EPYC upgrade) ---
     # Candidate replacement for whisper-npu-asr (the NPU goes with the Core Ultra CPU) and a
