@@ -892,6 +892,7 @@ models:
     #   Model:   /mnt/data/models/moss-transcribe-diarize/MOSS-Transcribe-Diarize-Q8_0.gguf
     #            (987 MB, SHA-256 2f9039f1..., from handy-computer/moss-transcribe-diarize-gguf;
     #            Q8_0 = 1.93% WER on LibriSpeech test-clean; Q4_K_M has tail failures, avoid)
+    #            DELETED 2026-12-11 to free space; download it again before reviving this.
     #   Runtime: transcribe.cpp (github.com/handy-computer/transcribe.cpp, built 2026-10-18 at
     #            9294205b in ~/lab/transcribe.cpp with -DTRANSCRIBE_CUDA=ON
     #            -DCMAKE_CUDA_ARCHITECTURES="86;120" -DTRANSCRIBE_USE_SYSTEM_BLAS=OFF; the system
