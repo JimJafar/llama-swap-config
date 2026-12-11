@@ -126,64 +126,6 @@
           }
         },
         {
-          "input": [
-            "text",
-            "image"
-          ],
-          "id": "inkling-2-mini",
-          "contextWindow": 196608,
-          "reasoning": true,
-          "maxTokens": 186777,
-          "thinkingLevelMap": {
-            "minimal": "minimal",
-            "low": "low",
-            "medium": "medium",
-            "high": "high",
-            "xhigh": "xhigh",
-            "max": "max"
-          },
-          "compat": {
-            "thinkingFormat": "chat-template",
-            "chatTemplateKwargs": {
-              "enable_thinking": {
-                "$var": "thinking.enabled"
-              },
-              "reasoning_effort": {
-                "$var": "thinking.effort"
-              }
-            }
-          }
-        },
-        {
-          "input": [
-            "text",
-            "image"
-          ],
-          "id": "inkling-2-mini-256k",
-          "contextWindow": 262144,
-          "reasoning": true,
-          "maxTokens": 249036,
-          "thinkingLevelMap": {
-            "minimal": "minimal",
-            "low": "low",
-            "medium": "medium",
-            "high": "high",
-            "xhigh": "xhigh",
-            "max": "max"
-          },
-          "compat": {
-            "thinkingFormat": "chat-template",
-            "chatTemplateKwargs": {
-              "enable_thinking": {
-                "$var": "thinking.enabled"
-              },
-              "reasoning_effort": {
-                "$var": "thinking.effort"
-              }
-            }
-          }
-        },
-        {
           "id": "gemma-4-31B-Q4-MTP",
           "input": [
             "text",

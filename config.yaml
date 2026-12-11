@@ -536,63 +536,7 @@ models:
       --port 8080
     cmdStop: docker stop q38-27b
 
-  # --- Inkling 2 Mini (2026-11-20): Thinking Machines Lab, Apache-2.0, Unsloth GGUF ---
-  # 26.2B MoE (3.4B active, 5.4B effective: layers 6-17 run three times per token, a "looped"
-  # transformer), text + image in, 1M native context. unsloth UD-Q4_K_XL (17.63 GB; NVFP4
-  # experts in layers 0-19, Q8_0 elsewhere) + mmproj-BF16 (pictures) + Thinking Machines'
-  # official DSpark drafter (mtp.safetensors, and since 2026-11-25 its GGUF), all in
-  # /mnt/data/models/inkling, SHA-256 checked
-  # (SHA256SUMS there).
-  # ENGINE: Project Maya's maya-ik2, since 2026-11-25 from the main checkout ~/lab/project-maya
-  # (v1.1.81, where Inkling is a supported model; v1.2.1 since 2026-12-06; 2026-11-21..25 a
-  # hand-built v1.1.72 worktree at ~/lab/maya-ik2, since removed). Set up by Maya itself:
-  #   ./maya.sh --setup --model inkling-2-mini --model-dir /mnt/data/models/inkling --gpu 2
-  #     --context 262144 --no-start --yes --plain   (writes maya-inkling-2-mini.json there)
-  # The run configs are maya/maya-ik2-mini*.json here (run-maya.sh). Tokenizer:
-  # /mnt/data/models/inkling/maya-ik2/tokenizer. Drafter: the GGUF form,
-  # dspark-Inkling-2-Mini-Q8_0.gguf (0.4 GB, peasantsmith/Inkling-2-Mini-Maya-GGUF, SHA-256 in
-  # SHA256SUMS), with --drafting auto: the first start at a context measures no drafting /
-  # prompt lookup / drafter once and keeps the fastest (data/ik2-drafting.txt in the checkout).
-  # Every expert stays in VRAM (FP8 KV cache) and a token runs as one CUDA graph.
-  # Measured 2026-11-25 (bench/ink_bench.py, streamed, thinking off, Basalt on its own cards;
-  # bench/results/ink-maya-1.1.81-2026-11-25.jsonl), code / prose / story tok/s, 32K-token
-  # read, decode after it:
-  #   inkling-2-mini (192K + drafter):  code 189-207, prose 117-119, story 116-117,
-  #                                     32K read at 2,056 tok/s (15.7 s), 124 after it
-  #   inkling-2-mini-256k (no drafting): ~120 flat, 32K read at 2,051 tok/s, 109 after it
-  #   (v1.1.72 was: drafter entry code 166, prose 129, 2,024 / 113; 256K entry 124 / 123 /
-  #   2,023 / 110). So 1.1.81's drafter is ~25% faster on code but no help on prose here.
-  # THE 192K LIMIT: v1.1.81 says the drafter fits beside 262K on a 24 GB card, but on the
-  # 3090 at 262K the engine leaves it out (NOTE: its 1.14 GiB room does not fit; 22.6 GiB
-  # free, ComfyUI's idle CUDA context keeps 426 MiB there), and auto keeps plain decoding.
-  # At 192K it loads (1.39 GiB with the lookup). Hence 192K with it, 256K without, as before.
-  # Pictures: maya-vision starts per request, on the 3090 if there is room, else on the CPU.
-  # Sampling: card defaults in the run config (temperature 1.0, top_p 1.0), thinking "high"
-  # by default (reasoning_effort none/low/medium/high/max per request); no thinking budget
-  # (1.1.80's default). One request at a time.
-  # On the 3090 alone, group "beside-basalt": loading it swaps out maya-glm, maya-deepseek and
-  # Q3.8-27B-Q6KM and leaves Basalt loaded.
-  # llama.cpp history: tested Unsloth's b12588 (looped layers + DSpark) and upstream b12608;
-  # flash attention is ignored for Inkling's relative position bias (#32740 open), so f16 KV
-  # was needed and 96K was the one-card limit (code 76, prose 54 tok/s). Removed 2026-11-21.
-  inkling-2-mini:
-    checkEndpoint: /v1/models
-    proxy: http://127.0.0.1:${PORT}
-    useModelName: inkling-2-mini
-    cmd: >-
-      /home/jim/llama-swap/maya/free-comfyui.sh
-      /home/jim/llama-swap/maya/run-maya.sh ${PORT} /home/jim/llama-swap/maya/maya-ik2-mini.json --max-context 196608
-      GPU-93ab52e5-8e61-197e-880a-aa6af5a13c74
-
-  inkling-2-mini-256k:
-    # The same on Maya at 256K without the drafter (see above): ~122 tok/s flat.
-    checkEndpoint: /v1/models
-    proxy: http://127.0.0.1:${PORT}
-    useModelName: inkling-2-mini
-    cmd: >-
-      /home/jim/llama-swap/maya/free-comfyui.sh
-      /home/jim/llama-swap/maya/run-maya.sh ${PORT} /home/jim/llama-swap/maya/maya-ik2-mini-256k.json --max-context 262144
-      GPU-93ab52e5-8e61-197e-880a-aa6af5a13c74
+  # Inkling 2 Mini (inkling-2-mini, inkling-2-mini-256k) removed 2026-12-11 with /mnt/data/models/inkling.
 
   # Hemmingway (Altworld/Hemmingway-1, Qwen3.8-27B prose fine-tune) removed 2026-12-11 with its GGUF.
 
@@ -1303,8 +1247,5 @@ groups:
       - maya-glm
       - Q3.8-27B-Q6KM
       - maya-deepseek
-      # 2026-11-20: Inkling 2 Mini on the 3090 (Project Maya since 2026-11-21).
-      - inkling-2-mini
-      - inkling-2-mini-256k
       # 2026-11-22: Hy4-flash (Maya-L) on the 3090 + ZOTAC.
       - maya-hy4
