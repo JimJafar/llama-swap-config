@@ -349,7 +349,7 @@ models:
     env:
       - FREE_MODELS_NO_ENGINE_WAIT=1
     cmd: >-
-      /home/jim/llama-swap/strata/free-models.sh Basalt-Qwen4-35B,bge-m3,curator-grooming,curator-harvesting,gemma-4-31B-Q4-MTP
+      /home/jim/llama-swap/strata/free-models.sh Basalt-Qwen4-35B,curator-grooming,curator-harvesting,gemma-4-31B-Q4-MTP
       /home/jim/llama-swap/basalt/run-basalt.sh ${PORT} /home/jim/llama-swap/basalt/basalt-q4kxl.json
       GPU-d64df8cf-c877-b43d-d9a5-d6b0e38e504a,GPU-57bbb375-a61a-6662-e9c8-447b948f0833
     # `subagent` (the factory builder role, the librarian curator) moved here from Strata;
@@ -405,7 +405,7 @@ models:
     env:
       - FREE_MODELS_NO_ENGINE_WAIT=1
     cmd: >-
-      /home/jim/llama-swap/strata/free-models.sh Basalt-Q4KXL,bge-m3,curator-grooming,curator-harvesting,gemma-4-31B-Q4-MTP
+      /home/jim/llama-swap/strata/free-models.sh Basalt-Q4KXL,curator-grooming,curator-harvesting,gemma-4-31B-Q4-MTP
       /home/jim/llama-swap/basalt/run-basalt.sh ${PORT} /home/jim/llama-swap/basalt/basalt-qwen4-35b.json
       GPU-d64df8cf-c877-b43d-d9a5-d6b0e38e504a,GPU-57bbb375-a61a-6662-e9c8-447b948f0833
     # 2026-12-04..06: Jim's trial default, with `subagent` (factory builder, librarian curator)
@@ -656,45 +656,12 @@ models:
     # EMBEDDING MODELS #
     # ################ #
 
-    # bge-m3 (2026-10-10): markdown-rag's embedding model (vault + email search
-    # on :8123, ~/code/markdown-rag). ZOTAC only, ~0.9 GiB, always resident
-    # ("resident" group): markdown-rag embeds every query with it.
-    # 8 slots x 4096 tokens: markdown-rag sends 8 parallel batches of 16
-    # chunks of up to 2,000 characters; an embedding input must fit one
-    # ubatch (-b/-ub).
-    # The old entry spanned the 3090 + 5070 Ti + MSI with YaRN rope scaling
-    # (0.75), which distorts bge-m3's vectors (it handles 8K natively). It had
-    # no callers.
-    # The index was embedded with exactly this GGUF and these flags: changing
-    # either means re-embedding all ~41K chunks (about 10 minutes).
-  bge-m3:
-    # NO CALLERS since 2026-11-04: markdown-rag (its only client) was retired. On demand only,
-    # and it can't load while Basalt-Q4KXL holds the MSI.
-    # MSI 5060 Ti since 2026-10-30 (was the ZOTAC, which is out of the machine; both are free
-    # now that the voice stack is gone).
-    unlisted: true
-    cmd: |
-      docker run --rm --name bge --runtime nvidia --cap-add SYS_ADMIN
-      -e CUDA_VISIBLE_DEVICES=GPU-57bbb375-a61a-6662-e9c8-447b948f0833
-      -p ${PORT}:8080 -v /mnt/data/models:/models
-      --entrypoint /app/llama-server ghcr.io/ggml-org/llama.cpp:server-cuda13
-      -m /models/bge-m3-FP16.gguf
-      --embeddings
-      -c 32768
-      -b 4096
-      -ub 4096
-      -np 8
-      -fa on
-      --load-mode none
-      --host 0.0.0.0
-      --port 8080
-    cmdStop: docker stop bge
+    # bge-m3 removed 2026-12-11 with its GGUF (no callers since markdown-rag was retired 2026-11-04).
 
     # Qwen3-Embedding-4B (added 2026-07-04): upgrade over bge-m3 for CODE retrieval.
     # Qwen3-Embedding is explicitly trained for code + 100 languages, tops MTEB, and is
     # vLLM-native (same ecosystem as the LLMs). 4B = quality/VRAM sweet spot on a 16GB
     # card (~8GB BF16, loads on one GPU, no TP). Use for indexing a codebase for RAG.
-    # bge-m3 kept above for general multilingual dense+sparse; this one for code search.
     #
     # HARD-WON SETUP NOTES (2026-07-04):
     #  - `--runner pooling` is the embedding flag in vLLM 0.22 (the old `--task embed`
@@ -1309,9 +1276,6 @@ groups:
       # h2o-lightning-4b (2026-10-09, replaced clef-flash): the System 1 model
       # on the ZOTAC. Preloaded since 2026-10-13, so it is always loaded.
       - h2o-lightning-4b
-      # bge-m3 (2026-10-10): was markdown-rag's embeddings; no callers since markdown-rag
-      # was retired on 2026-11-04, so no longer preloaded. Stays here, on demand.
-      - bge-m3
       # Qwen3.5-4B (2026-10-13, replaced LFM2.5-2.6B): `voice-agent`, alexa-marvin's
       # brain, ZOTAC, ~4.2 GiB with MTP. Preloaded, so the first wake word answers at once.
       - Qwen3.5-4B
