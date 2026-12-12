@@ -75,74 +75,6 @@
           }
         },
         {
-          "input": [
-            "text"
-          ],
-          "id": "Basalt-Qwen4-35B-MXFP8-3card",
-          "contextWindow": 32768,
-          "maxTokens": 31129,
-          "reasoning": true,
-          "thinkingLevelMap": {
-            "off": "off",
-            "minimal": null,
-            "low": "low",
-            "medium": "medium",
-            "high": null,
-            "xhigh": "xhigh",
-            "max": null
-          },
-          "compat": {
-            "supportsDeveloperRole": false,
-            "thinkingFormat": "openai"
-          }
-        },
-        {
-          "id": "qwen4",
-          "input": [
-            "text",
-            "image"
-          ],
-          "contextWindow": 262144,
-          "maxTokens": 249036,
-          "reasoning": true,
-          "thinkingLevelMap": {
-            "off": "off",
-            "minimal": null,
-            "low": "low",
-            "medium": "medium",
-            "high": null,
-            "xhigh": "xhigh",
-            "max": null
-          },
-          "compat": {
-            "supportsDeveloperRole": false,
-            "thinkingFormat": "openai"
-          }
-        },
-        {
-          "id": "Basalt-Qwen4-35B",
-          "input": [
-            "text",
-            "image"
-          ],
-          "contextWindow": 262144,
-          "maxTokens": 249036,
-          "reasoning": true,
-          "thinkingLevelMap": {
-            "off": "off",
-            "minimal": null,
-            "low": "low",
-            "medium": "medium",
-            "high": null,
-            "xhigh": "xhigh",
-            "max": null
-          },
-          "compat": {
-            "supportsDeveloperRole": false,
-            "thinkingFormat": "openai"
-          }
-        },
-        {
           "id": "Q3.8-27B-Q6KM",
           "input": [
             "text"
@@ -195,6 +127,34 @@
           "input": [
             "text"
           ],
+          "id": "glm-uncensored",
+          "contextWindow": 262144,
+          "maxTokens": 249036,
+          "reasoning": true,
+          "thinkingLevelMap": {
+            "minimal": null,
+            "low": "low",
+            "medium": null,
+            "high": "high",
+            "xhigh": "max",
+            "max": "max"
+          },
+          "compat": {
+            "thinkingFormat": "chat-template",
+            "chatTemplateKwargs": {
+              "enable_thinking": {
+                "$var": "thinking.enabled"
+              },
+              "reasoning_effort": {
+                "$var": "thinking.effort"
+              }
+            }
+          }
+        },
+        {
+          "input": [
+            "text"
+          ],
           "id": "maya-glm",
           "contextWindow": 262144,
           "maxTokens": 249036,
@@ -223,7 +183,63 @@
           "input": [
             "text"
           ],
+          "id": "deepseek-uncensored",
+          "contextWindow": 262144,
+          "maxTokens": 249036,
+          "reasoning": true,
+          "thinkingLevelMap": {
+            "minimal": null,
+            "low": "low",
+            "medium": null,
+            "high": "high",
+            "xhigh": "max",
+            "max": "max"
+          },
+          "compat": {
+            "thinkingFormat": "chat-template",
+            "chatTemplateKwargs": {
+              "enable_thinking": {
+                "$var": "thinking.enabled"
+              },
+              "reasoning_effort": {
+                "$var": "thinking.effort"
+              }
+            }
+          }
+        },
+        {
+          "input": [
+            "text"
+          ],
           "id": "maya-deepseek",
+          "contextWindow": 262144,
+          "maxTokens": 249036,
+          "reasoning": true,
+          "thinkingLevelMap": {
+            "minimal": null,
+            "low": "low",
+            "medium": null,
+            "high": "high",
+            "xhigh": "max",
+            "max": "max"
+          },
+          "compat": {
+            "thinkingFormat": "chat-template",
+            "chatTemplateKwargs": {
+              "enable_thinking": {
+                "$var": "thinking.enabled"
+              },
+              "reasoning_effort": {
+                "$var": "thinking.effort"
+              }
+            }
+          }
+        },
+        {
+          "input": [
+            "text"
+          ],
+          "id": "deepseek-max-uncensored",
           "contextWindow": 262144,
           "maxTokens": 249036,
           "reasoning": true,

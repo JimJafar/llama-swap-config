@@ -352,7 +352,7 @@ models:
     env:
       - FREE_MODELS_NO_ENGINE_WAIT=1
     cmd: >-
-      /home/jim/llama-swap/strata/free-models.sh Basalt-Qwen4-35B,Basalt-Qwen4-35B-MXFP8,curator-grooming,curator-harvesting,gemma-4-31B-Q4-MTP
+      /home/jim/llama-swap/strata/free-models.sh Basalt-Qwen4-35B-MXFP8,curator-grooming,curator-harvesting,gemma-4-31B-Q4-MTP
       /home/jim/llama-swap/basalt/run-basalt.sh ${PORT} /home/jim/llama-swap/basalt/basalt-q4kxl.json
       GPU-d64df8cf-c877-b43d-d9a5-d6b0e38e504a,GPU-57bbb375-a61a-6662-e9c8-447b948f0833
     # `subagent` (the factory builder role, the librarian curator) moved here from Strata;
@@ -409,10 +409,10 @@ models:
     env:
       - FREE_MODELS_NO_ENGINE_WAIT=1
     cmd: >-
-      /home/jim/llama-swap/strata/free-models.sh Basalt-Q4KXL,Basalt-Qwen4-35B,curator-grooming,curator-harvesting,gemma-4-31B-Q4-MTP
+      /home/jim/llama-swap/strata/free-models.sh Basalt-Q4KXL,curator-grooming,curator-harvesting,gemma-4-31B-Q4-MTP
       /home/jim/llama-swap/basalt/run-basalt.sh ${PORT} /home/jim/llama-swap/basalt/basalt-qwen4-35b-mxfp8.json
       GPU-d64df8cf-c877-b43d-d9a5-d6b0e38e504a,GPU-57bbb375-a61a-6662-e9c8-447b948f0833
-    aliases: [subagent]
+    aliases: [subagent, qwen4, subagent-uncensored]
     filters:
       setParams:
         "max_tokens?": 16384
@@ -421,112 +421,15 @@ models:
       setParamsByID:
         "subagent-voice":
           reasoning_effort: none
+        # 2026-12-12: the same model with the refusal direction on (see the note above).
+        "subagent-uncensored":
+          experimental_speed_projection: true
 
-  Basalt-Qwen4-35B:
-    # TRIAL (2026-12-04..06 the preloaded default with `subagent`; since 2026-12-06 on demand by
-    # name or `qwen4`, `subagent` back on Basalt-Q4KXL): Qwen4-35B-A3B on Basalt main (~/lab/basalt-next; da89c7c, then 84cc024 from 2026-12-05;
-    # since 2026-12-06 Basalt 0.7.0, since 2026-12-09 0.7.2, since 2026-12-12 0.7.3, in ~/lab/basalt, shared with Basalt-Q4KXL), on
-    # Flash-Next's cards: the 5070 Ti main + the MSI 5060 Ti as peer expert tier. Pack since
-    # 2026-12-06: Basalt's published one, /mnt/data/models/Qwen4-35B-A3B-Basalt/Qwen4-35B-A3B-NVFP4.basalt
-    # (32.0 GiB; since 2026-12-12 the jesdga/Qwen4-35B-A3B-Basalt@fde27ca file with Qwen's updated MTP
-    # weights and the IQ4_NL table with least-squares block scales, KLD 0.0711, replacing the 6c7102b
-    # file; SHA-256 in SHA256SUMS there. Measured 2026-12-12 on Basalt 0.7.3, 5070 Ti + MSI peer
-    # (bench/results/*-basalt-qwen4-nvfp4-mtp-2026-12-12.jsonl): essay 246 tok/s (draft 61%), 30K read
-    # 11,966 tok/s, 321 after it (draft 68%); 1 user 253, 2 users 428 aggregate (219 / 215). Calibrated NVFP4
-    # experts, int8 dense projections and head (so the prompt can split across the cards), FP8
-    # hyper-connections, IQ4_NL n-gram table, MTP + DFlash 2 drafters (DFlash 2 on one card only),
-    # vision; KLD 0.072 / top-1 93.7% vs BF16 per Basalt 0.7.0). Before it (deleted):
-    # ~/lab/models/Qwen4-35B-A3B-NVFP4.basalt (42.3 GiB, converted 2026-12-04 from
-    # RadixArk/Qwen4-35B-A3B-NVFP4@7d83fac, Apache-2.0: calibrated expert scales, KLD 0.0196 /
-    # top-1 95.7% vs BF16 per Basalt's docs), MTP drafter with its draft vocabulary, vision.
-    # Engine config basalt/basalt-qwen4-35b.json: 256K, int8 KV, gpu-mode peer.
-    # basalt-bench (seed 1, second run): conv / struct / prose tok/s, 16K prompt read
-    #   5070 Ti alone      221 / 342 / 211, 9,245
-    #   5070 Ti + MSI peer 256 / 327 / 221, 9,212
-    #   MSI alone          148 / 195 / 130, 4,896
-    # Same "basalt" group as Basalt-Q4KXL; each unloads the other when it starts.
-    # 2026-12-05: five SIGSEGVs overnight on da89c7c (long contexts, overlapping requests, the
-    # expert tier swapping): upstream #1305, the adaptive copy worker not joined before its round
-    # reset, fixed in 1c15c2ce; rebuilt at 84cc024. Engine log + crash reports:
-    # ~/.cache/basalt/36b23c8401a4faca/engine.log. strata/ab after: prefill 2,864 / 7,127 / 8,633 /
-    # 8,983, decode code 264 / prose 203 / explain 250 / agent20k 220.
-    checkEndpoint: /health
-    proxy: http://127.0.0.1:${PORT}
-    useModelName: qwen4-35b-a3b
-    env:
-      - FREE_MODELS_NO_ENGINE_WAIT=1
-    cmd: >-
-      /home/jim/llama-swap/strata/free-models.sh Basalt-Q4KXL,Basalt-Qwen4-35B-MXFP8,curator-grooming,curator-harvesting,gemma-4-31B-Q4-MTP
-      /home/jim/llama-swap/basalt/run-basalt.sh ${PORT} /home/jim/llama-swap/basalt/basalt-qwen4-35b.json
-      GPU-d64df8cf-c877-b43d-d9a5-d6b0e38e504a,GPU-57bbb375-a61a-6662-e9c8-447b948f0833
-    # 2026-12-04..06: Jim's trial default, with `subagent` (factory builder, librarian curator)
-    # and `subagent-voice` (Home Assistant, thinking off); both on Basalt-Q4KXL 2026-12-06..08,
-    # back here 2026-12-08..10, and on Basalt-Q4KXL again since 2026-12-10 (Jim's call).
-    # On demand by name or `qwen4`.
-    aliases: [qwen4]
-    filters:
-      setParams:
-        "max_tokens?": 16384
-        "reasoning_effort?": medium
-      # Sampling: Basalt's defaults are the checkpoint's generation_config (temperature 1.0,
-      # top_p 0.95, top_k 20, min_p 0), Qwen's thinking-mode recommendation. Thinking off wants
-      # temperature 0.7, top_p 0.8, top_k 20, presence_penalty 1.5 (Qwen4 model card); while it
-      # held `subagent-voice` (2026-12-04..06, 2026-12-08..10) that alias set those here.
+  # Basalt-Qwen4-35B (Qwen4-35B-A3B, Basalt's NVFP4 pack on 5070 Ti + MSI) removed 2026-12-12 with the pack,
+  # Jim's call: the MXFP8 entry above replaced it (KLD 0.039 vs 0.071; ~10-25% slower). Its alias qwen4
+  # moved to Basalt-Qwen4-35B-MXFP8. Last numbers (0.7.3, the fde27ca pack with the updated MTP):
+  # essay 246 tok/s, 30K read 11,966, 321 after; 2 users 428 aggregate.
 
-    # *** 2026-09-10 CURRENT STATE = the 180K QUICK-TEST PROFILE (authoritative; the
-    # historical notes below are STALE). Runs on the 3090 (93ab52e5, 24 GiB, CUDA0 /
-    # --main-gpu) + 5070 Ti (d64df8cf, 16 GiB); -c 180000, --tensor-split 1.00,0.80.
-    # MEASURED at 180K/0.80: 3090 ~19.9/24.6 GiB used (~4.1 GiB free), 5070 Ti ~14.3/16.3
-    # GiB used (~1.55 GiB free). MTP + ngram unchanged. Weights 22019 MiB + mmproj 889 +
-    # MTP draft 1307.
-    # CORRECTION 2026-09-21: "MTP draft 1307" is the draft FILE size, NOT its VRAM cost.
-    # Measured on the Hemmingway entry (removed 2026-12-11) by loading with/without -md and diffing nvidia-smi,
-    # the same qwen3.8-mtp-Q4_0.gguf costs 804 MiB of VRAM total (~402 MiB per card), because
-    # the draft borrows the target's embeddings and lm head so part of the file never loads.
-    # BUDGET 804 MiB, NOT 1307. Also note qwen35 files carry their own nextn head, so this
-    # -md is optional: dropping it frees that 804 MiB for a within-noise decode change, and
-    # removes the need for this entry's draft bind mount.
-    #
-    # TO RESTORE THE FULL-CONTEXT (262144) PROFILE: copy
-    #   config.yaml.snap-q6-262K-20260910-115747
-    # back over config.yaml -- that snapshot holds -c 262144 with --tensor-split 1.00,0.65.
-    # At 262144 the 5070 Ti OOMs at 1.00,0.80, so 0.65 (weighted to the 3090) is required;
-    # it measured 3090 655 MiB / 5070 Ti 969 MiB free. The Meta() split is a SHARP STEP, so
-    # ~655 MiB is the most 3090 headroom available at 262K (cut -ub 512->256 for more).
-    #
-    # Qwen3.8-27B Q6_K (added 2026-08-14): dense 27B, UD Q6_K quant (23.09 GB; dynamic
-    # layout mixes Q8_0/Q5_K/Q4_K blocks + a few IQ1_S). Hybrid arch (Gated DeltaNet +
-    # full attention every 4th layer) so KV cache is cheap.
-    #
-    # TENSOR-SPLIT (switched 2026-08-19): now -sm tensor, mirroring the validated
-    # Q3.8-27B-IQ4XS entry. The old "plain Q6_K can't -sm tensor
-    # (GGML_ASSERT SPLIT_AXIS_UNKNOWN)" caveat was a BUILD artifact of the b9692-era
-    # image, not a property of this file -- the current mostlygeek image (>= b10362,
-    # same as the IQ4_XS TP entry) tensor-splits these quants fine. Same 2-card UUID
-    # pinning (MSI 5060 Ti = device0, 5070 Ti = device1), NCCL 2.30.4 LD_PRELOAD,
-    # --fit off (fit is unimplemented for tensor mode), -ts 1.00,1.00 (the
-    # sharp-threshold balance point from the IQ4_XS probe).
-    #
-    # MEMORY WARNING (NOT YET PROBED): weights are 23.09 GB vs the validated IQ4_XS's
-    # 16.86 GB, ~4.9 GB/card more at 1.00,1.00 -- the 262144 ctx that loaded for IQ4_XS
-    # (MSI 1545 / 5070 464 MiB free) will almost certainly NOT fit here. Probe like the
-    # IQ4_XS context probe: step -c down (196608 -> 131072 -> 98304) and/or -ub 512 ->
-    # 256 until graph_reserve stops OOMing on device0. The 5070 (device1) carries ~600
-    # MiB of desktop and will be the wall. Realistic ceiling looks like ~64-128K.
-    #
-    # KV: q8_0 kept (validated with -sm tensor at b10362, and again at b11434 on the ggml-org
-    # image, 2026-10-06). If a future image rejects quantized KV + tensor mode, use f16.
-    # IMAGE (2026-10-06): moved from mostlygeek :cuda (b11277) to ggml-org server-cuda13
-    # (b11434); same speed, 2 reps: short decode ~95 t/s, 59K prompt read ~1100 t/s,
-    # decode 61.7 -> 63.9 t/s.
-    #
-    # MTP: VERIFIED 2026-08-16 (GGUF header parse) -- this file DOES ship the 4
-    # nextn tensors (blk.64.nextn.{eh_proj,enorm,hnorm,shared_head_norm}). The
-    # --spec-type draft-mtp flags below work on this file.
-    #
-    # Chat template: uses the shared Qwen 3.5/3.6 fixed template (Qwen3.8 inherits
-    # the same template structure). If reasoning tags don't parse correctly, check
-    # froggeric/Qwen-Fixed-Chat-Templates for a Qwen3.8 update.
   Q3.8-27B-Q6KM:
     # 2026-11-06 (tested as Q3.8-27B-Q6KM-ZT): Qwen3.8-27B Q6_K_M with MTP + vision on the
     # 3090 + ZOTAC 5060 Ti, BESIDE Basalt-Q4KXL (group "beside-basalt"); it unloads the
@@ -610,7 +513,7 @@ models:
     # with `-devd CUDA1`.
   gemma-4-31B-Q4-MTP:
     cmd: |
-      /home/jim/llama-swap/strata/free-models.sh Basalt-Q4KXL,Basalt-Qwen4-35B docker run --rm --name g31mtp --runtime nvidia --cap-add SYS_ADMIN --ulimit memlock=-1:-1
+      /home/jim/llama-swap/strata/free-models.sh Basalt-Q4KXL docker run --rm --name g31mtp --runtime nvidia --cap-add SYS_ADMIN --ulimit memlock=-1:-1
       -e CUDA_VISIBLE_DEVICES=GPU-d64df8cf-c877-b43d-d9a5-d6b0e38e504a,GPU-57bbb375-a61a-6662-e9c8-447b948f0833
       -p ${PORT}:8080 -v /mnt/data/models:/models
       --entrypoint /app/llama-server ghcr.io/ggml-org/llama.cpp:server-cuda13
@@ -1106,6 +1009,13 @@ models:
       /home/jim/llama-swap/maya/free-comfyui.sh
       /home/jim/llama-swap/maya/run-maya.sh ${PORT} /home/jim/lab/project-maya/maya-maya-l.json --max-context 262144
       GPU-93ab52e5-8e61-197e-880a-aa6af5a13c74 GPU-af5bd53f-a1ca-d807-1ae2-7f5ef261fe1a
+    # 2026-12-12: glm-uncensored = this model with Maya's refusal ablation on ("ablate": true; the direction
+    # file is in the Maya config's "ablate" block). The plain name takes the config's ablate.default.
+    aliases: [glm-uncensored]
+    filters:
+      setParamsByID:
+        "glm-uncensored":
+          ablate: true
 
   maya-deepseek:
     # 2026-11-06 (tested as maya-deepseek-zt; the every-card entry was removed): DeepSeek-V4.1-Flash
@@ -1124,6 +1034,13 @@ models:
       /home/jim/llama-swap/maya/free-comfyui.sh
       /home/jim/llama-swap/maya/run-maya.sh ${PORT} /home/jim/lab/project-maya/maya-ds4.json --max-context 262144
       GPU-af5bd53f-a1ca-d807-1ae2-7f5ef261fe1a GPU-93ab52e5-8e61-197e-880a-aa6af5a13c74
+    # 2026-12-12: deepseek-uncensored = this model with Maya's refusal ablation on ("ablate": true; the direction
+    # file is in the Maya config's "ablate" block). The plain name takes the config's ablate.default.
+    aliases: [deepseek-uncensored]
+    filters:
+      setParamsByID:
+        "deepseek-uncensored":
+          ablate: true
 
   maya-deepseek-max:
     # 2026-11-24: DeepSeek-V4.1-Flash (Maya-S, same files as maya-deepseek) as fast as this PC
@@ -1162,6 +1079,13 @@ models:
       /home/jim/llama-swap/maya/run-maya.sh ${PORT} /home/jim/llama-swap/maya/maya-ds4-max.json --max-context 262144
       GPU-93ab52e5-8e61-197e-880a-aa6af5a13c74 GPU-d64df8cf-c877-b43d-d9a5-d6b0e38e504a
       GPU-af5bd53f-a1ca-d807-1ae2-7f5ef261fe1a GPU-57bbb375-a61a-6662-e9c8-447b948f0833
+    # 2026-12-12: deepseek-max-uncensored = this model with Maya's refusal ablation on ("ablate": true; the direction
+    # file is in the Maya config's "ablate" block). The plain name takes the config's ablate.default.
+    aliases: [deepseek-max-uncensored]
+    filters:
+      setParamsByID:
+        "deepseek-max-uncensored":
+          ablate: true
 
   # maya-hy4 (Tencent Hy4-flash, Maya-L IQ4_XS) removed 2026-12-11 with its files, Jim's call. Last
   # benchmark (Maya 1.2.1, bench/results/llm-maya-hy4-1.2.1-2026-12-11.jsonl): essay 31.7 tok/s,
@@ -1183,7 +1107,6 @@ groups:
     persistent: true
     members:
       - Basalt-Q4KXL
-      - Basalt-Qwen4-35B
       - Basalt-Qwen4-35B-MXFP8
       # maya-glm was here 2026-11-06 (persistent); it moved to "beside-basalt" the same day
       # so it can be unloaded.

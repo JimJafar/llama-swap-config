@@ -126,7 +126,8 @@ STRATA_CONFIGS: dict[str, Path] = {
 # entry ("models": [{"max-context": N}]), the v1 one in "engine".
 BASALT_CONFIGS: dict[str, Path] = {
     "Basalt-Q4KXL": Path(__file__).resolve().parent / "basalt" / "basalt-q4kxl.json",
-    "Basalt-Qwen4-35B": Path(__file__).resolve().parent / "basalt" / "basalt-qwen4-35b.json",
+    # 2026-12-12: the MXFP8 entry (the subagent) replaced Basalt-Qwen4-35B (NVFP4, removed).
+    "Basalt-Qwen4-35B-MXFP8": Path(__file__).resolve().parent / "basalt" / "basalt-qwen4-35b-mxfp8.json",
 }
 
 
