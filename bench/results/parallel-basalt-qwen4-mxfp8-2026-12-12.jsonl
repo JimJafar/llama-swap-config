@@ -1,0 +1,8 @@
+{"model": "Basalt-Qwen4-35B", "label": "", "date": "2026-12-12 13:31", "users": 1, "total_tokens": 1500, "wall_s": 6.1, "aggregate_tps": 245.6, "per_request_decode_tps": [249.0]}
+{"model": "Basalt-Qwen4-35B", "label": "", "date": "2026-12-12 13:31", "users": 2, "total_tokens": 3000, "wall_s": 8.1, "aggregate_tps": 371.8, "per_request_decode_tps": [192.0, 186.7]}
+{"model": "Basalt-Qwen4-35B-MXFP8", "label": "", "date": "2026-12-12 13:47", "users": 1, "total_tokens": 1500, "wall_s": 6.7, "aggregate_tps": 224.0, "per_request_decode_tps": [227.3]}
+{"model": "Basalt-Qwen4-35B-MXFP8", "label": "", "date": "2026-12-12 13:47", "users": 2, "total_tokens": 3000, "wall_s": 9.3, "aggregate_tps": 324.2, "per_request_decode_tps": [177.0, 162.7]}
+{"model": "Basalt-Qwen4-35B-MXFP8-2card", "label": "", "date": "2026-12-12 13:48", "users": 1, "total_tokens": 1500, "wall_s": 6.7, "aggregate_tps": 223.7, "per_request_decode_tps": [226.3]}
+{"model": "Basalt-Qwen4-35B-MXFP8-2card", "label": "", "date": "2026-12-12 13:48", "users": 2, "total_tokens": 3000, "wall_s": 9.4, "aggregate_tps": 319.5, "per_request_decode_tps": [179.3, 160.4]}
+{"model": "Basalt-Qwen4-35B-073", "label": "", "date": "2026-12-12 13:49", "users": 1, "total_tokens": 1500, "wall_s": 5.6, "aggregate_tps": 269.6, "per_request_decode_tps": [272.0]}
+{"model": "Basalt-Qwen4-35B-073", "label": "", "date": "2026-12-12 13:49", "users": 2, "total_tokens": 3000, "wall_s": 7.2, "aggregate_tps": 415.7, "per_request_decode_tps": [216.5, 208.3]}
