@@ -418,7 +418,11 @@ models:
     # since 2026-12-06 Basalt 0.7.0, since 2026-12-09 0.7.2, since 2026-12-12 0.7.3, in ~/lab/basalt, shared with Basalt-Q4KXL), on
     # Flash-Next's cards: the 5070 Ti main + the MSI 5060 Ti as peer expert tier. Pack since
     # 2026-12-06: Basalt's published one, /mnt/data/models/Qwen4-35B-A3B-Basalt/Qwen4-35B-A3B-NVFP4.basalt
-    # (32.0 GiB, jesdga/Qwen4-35B-A3B-Basalt@6c7102b, SHA-256 in SHA256SUMS there: calibrated NVFP4
+    # (32.0 GiB; since 2026-12-12 the jesdga/Qwen4-35B-A3B-Basalt@fde27ca file with Qwen's updated MTP
+    # weights and the IQ4_NL table with least-squares block scales, KLD 0.0711, replacing the 6c7102b
+    # file; SHA-256 in SHA256SUMS there. Measured 2026-12-12 on Basalt 0.7.3, 5070 Ti + MSI peer
+    # (bench/results/*-basalt-qwen4-nvfp4-mtp-2026-12-12.jsonl): essay 246 tok/s (draft 61%), 30K read
+    # 11,966 tok/s, 321 after it (draft 68%); 1 user 253, 2 users 428 aggregate (219 / 215). Calibrated NVFP4
     # experts, int8 dense projections and head (so the prompt can split across the cards), FP8
     # hyper-connections, IQ4_NL n-gram table, MTP + DFlash 2 drafters (DFlash 2 on one card only),
     # vision; KLD 0.072 / top-1 93.7% vs BF16 per Basalt 0.7.0). Before it (deleted):
