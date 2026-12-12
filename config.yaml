@@ -392,6 +392,15 @@ models:
     #                                 the 3-card entry was removed 2026-12-12, Jim's call)
     #   NVFP4, 2 cards, 0.7.3         262 / 11,613 / 325 / 270 / 416
     #   NVFP4, 2 cards, 0.7.2         245 / 11,680 / 287 / 246 / 372 (Basalt-Qwen4-35B)
+    # REFUSAL ABLATION (2026-12-12, Jim's call), per request, off unless asked: the engine config loads
+    # /mnt/data/models/refusal-directions/Qwen4-35B-A3B-refusal-direction.gguf at 1.5, --cvec-mode project.
+    # Built from OpenUncensored/Qwen4-35B-A3B-Uncensored edit.safetensors@0b86787 (Apache-2.0; a rank-2 basis
+    # per layer, 8-33): one unit direction per layer, column0 - column1 normalised (Basalt projects one
+    # direction a layer). A request turns it on with "experimental_speed_projection": true (Basalt's name
+    # for its control-vector switch); the filter below sets false when a request leaves it out (Basalt's
+    # own default is on). Measured on the NVFP4 pack, thinking off, 40 held-out AdvBench / 20 Alpaca prompts
+    # (Maya's tools/ablate_fit.py sets and refusal words): refusals 40/40 off -> 0/40 on at 1.5 (4/40 at 1.0;
+    # either column alone 12-33/40); 0/20 harmless refused either way; no loops or empty answers.
     # So the third card buys nothing measurable; MXFP8 costs ~15% decode and ~25% prompt read
     # against NVFP4 on the same engine, for roughly half the quantization error.
     checkEndpoint: /health
@@ -408,6 +417,7 @@ models:
       setParams:
         "max_tokens?": 16384
         "reasoning_effort?": medium
+        "experimental_speed_projection?": false
       setParamsByID:
         "subagent-voice":
           reasoning_effort: none
