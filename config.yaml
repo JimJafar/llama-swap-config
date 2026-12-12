@@ -320,7 +320,8 @@ models:
     # pinned in RAM, the n-gram table read from the SSD (--ple-io direct: no RAM; locked in
     # RAM, 53 GB with memlock raised, it measured the same within noise). The MSI left 2 GiB
     # free for bge-m3 (peer-reserve-mib) until markdown-rag was retired on 2026-11-04.
-    # Engine: ~/lab/basalt, Basalt 0.7.2 (c696074aa1) since 2026-12-09 (0.7.0, bf55f01d, from 2026-12-06),
+    # Engine: ~/lab/basalt, Basalt 0.7.3 since 2026-12-12 (health-loading 503 in every Basalt engine
+    # config); 0.7.2 (c696074aa1) from 2026-12-09 (0.7.0, bf55f01d, from 2026-12-06),
     # the build Basalt-Qwen4-35B uses. 0.7.2 defaults --max-running to 1 (0.7.0 made 64 slots); both
     # Basalt configs set "max-running": 2 (Jim's call, 2026-12-09), so two requests run at once and a
     # third waits. Basalt-Qwen4-35B on 0.7.2, 32K-token prompts, 1,500 output tokens each (decode tok/s):
@@ -351,7 +352,7 @@ models:
     env:
       - FREE_MODELS_NO_ENGINE_WAIT=1
     cmd: >-
-      /home/jim/llama-swap/strata/free-models.sh Basalt-Qwen4-35B,Basalt-Qwen4-35B-MXFP8,Basalt-Qwen4-35B-MXFP8-3card,curator-grooming,curator-harvesting,gemma-4-31B-Q4-MTP
+      /home/jim/llama-swap/strata/free-models.sh Basalt-Qwen4-35B,Basalt-Qwen4-35B-MXFP8,curator-grooming,curator-harvesting,gemma-4-31B-Q4-MTP
       /home/jim/llama-swap/basalt/run-basalt.sh ${PORT} /home/jim/llama-swap/basalt/basalt-q4kxl.json
       GPU-d64df8cf-c877-b43d-d9a5-d6b0e38e504a,GPU-57bbb375-a61a-6662-e9c8-447b948f0833
     # `subagent` (the factory builder role, the librarian curator) moved here from Strata;
@@ -378,8 +379,8 @@ models:
     # (61.9 GB; MXFP8 experts, Q8_0 dense; KLD 0.039 / top-1 95.4% vs the NVFP4 pack's 0.071 / 93.7%),
     # /mnt/data/models/Qwen4-35B-A3B-Basalt/Qwen4-35B-A3B-MXFP8.basalt, jesdga/Qwen4-35B-A3B-Basalt@fde27ca,
     # SHA-256 in SHA256SUMS there. Needs Basalt 0.7.3 (0.7.2 refuses MXFP8 experts on a peer card:
-    # "they run on one GPU only"), built in ~/lab/basalt-0.7.3 (a worktree of ~/lab/basalt; the
-    # other Basalt entries stay on 0.7.2). 5070 Ti main + MSI 5060 Ti peer, as Basalt-Q4KXL, so
+    # "they run on one GPU only"); ~/lab/basalt is 0.7.3 since 2026-12-12 for every Basalt entry.
+    # 5070 Ti main + MSI 5060 Ti peer, as Basalt-Q4KXL, so
     # maya-glm still runs beside it on the 3090 + ZOTAC. health-loading 503 in its engine config:
     # /health says 503 until the model is loaded (the first trial failed on Basalt's early 200).
     # Measured 2026-12-12 (bench/llm_bench.py + parallel_bench.py, one run each;
@@ -387,7 +388,8 @@ models:
     # 1 user / 2 users (aggregate):
     #   MXFP8, 2 cards, 0.7.3 (this)  224 / 8,655 / 270 / 224 / 320  (8,461 of 10,240 expert slots
     #                                                                 in VRAM, the rest from RAM)
-    #   MXFP8, 3 cards, 0.7.3         221 / 8,703 / 261 / 224 / 324  (every expert in VRAM + copies)
+    #   MXFP8, 3 cards, 0.7.3         221 / 8,703 / 261 / 224 / 324  (every expert in VRAM + copies;
+    #                                 the 3-card entry was removed 2026-12-12, Jim's call)
     #   NVFP4, 2 cards, 0.7.3         262 / 11,613 / 325 / 270 / 416
     #   NVFP4, 2 cards, 0.7.2         245 / 11,680 / 287 / 246 / 372 (Basalt-Qwen4-35B)
     # So the third card buys nothing measurable; MXFP8 costs ~15% decode and ~25% prompt read
@@ -397,9 +399,8 @@ models:
     useModelName: qwen4-35b-a3b
     env:
       - FREE_MODELS_NO_ENGINE_WAIT=1
-      - BASALT_DIR=/home/jim/lab/basalt-0.7.3
     cmd: >-
-      /home/jim/llama-swap/strata/free-models.sh Basalt-Q4KXL,Basalt-Qwen4-35B,Basalt-Qwen4-35B-MXFP8-3card,curator-grooming,curator-harvesting,gemma-4-31B-Q4-MTP
+      /home/jim/llama-swap/strata/free-models.sh Basalt-Q4KXL,Basalt-Qwen4-35B,curator-grooming,curator-harvesting,gemma-4-31B-Q4-MTP
       /home/jim/llama-swap/basalt/run-basalt.sh ${PORT} /home/jim/llama-swap/basalt/basalt-qwen4-35b-mxfp8.json
       GPU-d64df8cf-c877-b43d-d9a5-d6b0e38e504a,GPU-57bbb375-a61a-6662-e9c8-447b948f0833
     aliases: [subagent]
@@ -411,30 +412,10 @@ models:
         "subagent-voice":
           reasoning_effort: none
 
-  Basalt-Qwen4-35B-MXFP8-3card:
-    # 2026-12-12: the same MXFP8 pack on all three Blackwell cards (5070 Ti main, MSI + ZOTAC peers),
-    # Basalt 0.7.3. Every expert in VRAM, but no faster than the two-card entry above (see there),
-    # and it takes the ZOTAC, so it unloads maya-glm / maya-deepseek / Q3.8-27B. On demand only.
-    checkEndpoint: /health
-    proxy: http://127.0.0.1:${PORT}
-    useModelName: qwen4-35b-a3b
-    env:
-      - FREE_MODELS_NO_ENGINE_WAIT=1
-      - BASALT_DIR=/home/jim/lab/basalt-0.7.3
-    cmd: >-
-      /home/jim/llama-swap/strata/free-models.sh Basalt-Q4KXL,Basalt-Qwen4-35B,Basalt-Qwen4-35B-MXFP8,maya-glm,maya-deepseek,Q3.8-27B-Q6KM,curator-grooming,curator-harvesting,gemma-4-31B-Q4-MTP
-      /home/jim/llama-swap/maya/free-comfyui.sh
-      /home/jim/llama-swap/basalt/run-basalt.sh ${PORT} /home/jim/llama-swap/basalt/basalt-qwen4-35b-mxfp8-3card.json
-      GPU-d64df8cf-c877-b43d-d9a5-d6b0e38e504a,GPU-57bbb375-a61a-6662-e9c8-447b948f0833,GPU-af5bd53f-a1ca-d807-1ae2-7f5ef261fe1a
-    filters:
-      setParams:
-        "max_tokens?": 16384
-        "reasoning_effort?": medium
-
   Basalt-Qwen4-35B:
     # TRIAL (2026-12-04..06 the preloaded default with `subagent`; since 2026-12-06 on demand by
     # name or `qwen4`, `subagent` back on Basalt-Q4KXL): Qwen4-35B-A3B on Basalt main (~/lab/basalt-next; da89c7c, then 84cc024 from 2026-12-05;
-    # since 2026-12-06 Basalt 0.7.0, since 2026-12-09 0.7.2, in ~/lab/basalt, shared with Basalt-Q4KXL), on
+    # since 2026-12-06 Basalt 0.7.0, since 2026-12-09 0.7.2, since 2026-12-12 0.7.3, in ~/lab/basalt, shared with Basalt-Q4KXL), on
     # Flash-Next's cards: the 5070 Ti main + the MSI 5060 Ti as peer expert tier. Pack since
     # 2026-12-06: Basalt's published one, /mnt/data/models/Qwen4-35B-A3B-Basalt/Qwen4-35B-A3B-NVFP4.basalt
     # (32.0 GiB, jesdga/Qwen4-35B-A3B-Basalt@6c7102b, SHA-256 in SHA256SUMS there: calibrated NVFP4
@@ -461,7 +442,7 @@ models:
     env:
       - FREE_MODELS_NO_ENGINE_WAIT=1
     cmd: >-
-      /home/jim/llama-swap/strata/free-models.sh Basalt-Q4KXL,Basalt-Qwen4-35B-MXFP8,Basalt-Qwen4-35B-MXFP8-3card,curator-grooming,curator-harvesting,gemma-4-31B-Q4-MTP
+      /home/jim/llama-swap/strata/free-models.sh Basalt-Q4KXL,Basalt-Qwen4-35B-MXFP8,curator-grooming,curator-harvesting,gemma-4-31B-Q4-MTP
       /home/jim/llama-swap/basalt/run-basalt.sh ${PORT} /home/jim/llama-swap/basalt/basalt-qwen4-35b.json
       GPU-d64df8cf-c877-b43d-d9a5-d6b0e38e504a,GPU-57bbb375-a61a-6662-e9c8-447b948f0833
     # 2026-12-04..06: Jim's trial default, with `subagent` (factory builder, librarian curator)
@@ -1190,7 +1171,6 @@ groups:
       - Basalt-Q4KXL
       - Basalt-Qwen4-35B
       - Basalt-Qwen4-35B-MXFP8
-      - Basalt-Qwen4-35B-MXFP8-3card
       # maya-glm was here 2026-11-06 (persistent); it moved to "beside-basalt" the same day
       # so it can be unloaded.
   "deepseek-max":
