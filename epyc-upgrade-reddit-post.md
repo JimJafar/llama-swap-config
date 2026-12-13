@@ -37,7 +37,7 @@ Same GPUs before and after: RTX 3090 FE, RTX 5070 Ti, 2× RTX 5060 Ti 16 GB (one
 
 | Test | Before | After | Change |
 |---|---:|---:|---:|
-| RAM bandwidth, triad, all threads | 58.8 GB/s | 102.0 GB/s | **+73%** |
+| RAM bandwidth, triad, all threads | 58.8 GB/s | 102.0 GB/s | **+73%** (but see the correction below) |
 | RAM bandwidth, 1 thread | 32.3 GB/s | 37.4 GB/s | +16% |
 | PCIe host↔GPU, 3090 / 5070 Ti | 12.8 / 13.6 GB/s | 26.8 / 28.4 GB/s | **~2×** |
 | PCIe, 5060 Ti | 6.4 GB/s | 14.1 GB/s | **2.2×** |
@@ -58,3 +58,4 @@ Same GPUs before and after: RTX 3090 FE, RTX 5070 Ti, 2× RTX 5060 Ti 16 GB (one
 - **Benchmark settings:** the Strata and 27B runs use temperature 0 with thinking off, so they're best-case decode figures. The comparisons are like for like.
 - **The big MoE models** were bottlenecked on RAM capacity. Before, 30–60% of the model was read from the NVMe drive every token; now it all sits in VRAM plus RAM, which is where the 4× comes from.
 - **Dense models on the GPUs gain nothing.** The 27B is limited by the card-to-card relay. It only got back to parity after the IOMMU, BIOS and `-ub` changes.
+- **Correction (found after the post was written):** STREAM's triad undercounts here. Normal stores read each cache line before writing it, so a triad step moves 32 bytes while STREAM counts 24; the real traffic behind "102 GB/s" is about 140–150 GB/s, and read-only bandwidth on this 4-CCD 7443 at DDR4-3200 is ~143 GB/s. It doesn't change the conclusion: GLM's decode is bound by the CPU expert lane's compute (AVX2), not RAM bandwidth, so an 8-CCD chip still isn't worth it. Details in `hardware-upgrade-benchmarks.md`.

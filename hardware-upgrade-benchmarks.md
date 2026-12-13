@@ -70,6 +70,35 @@ the old DDR5 box.
 `dmidecode` confirms all eight channels populated (DIMMA1-DIMMH1, 32 GiB dual-rank each),
 every stick at 2667 MT/s, so the memory itself isn't holding it back.
 
+### Later findings (2026-10-31 to 2026-11): STREAM undercounts, and what limits CPU decode
+
+Recorded here on 2026-12-12 from the session notes; the read-only test that produced the
+~143 GB/s figure is not in `bench/mem_bw.c`.
+
+- **STREAM triad undercounts this machine's bandwidth.** Ordinary stores do a write-allocate
+  read of each cache line first, so a triad step moves 32 bytes while STREAM counts 24. The
+  ~102 GB/s triad at DDR4-3200 is really about 140-150 GB/s of traffic. Non-temporal
+  (streaming) stores close the gap.
+- **Read-only bandwidth: ~143 GB/s** on the 4-CCD 7443 at DDR4-3200, all four CCDs. That is the
+  ceiling that matters for inference, which mostly reads weights. Two CCDs alone reach ~100 GB/s.
+  No 8-CCD chip was measured for comparison (8 channels at 3200 are 205 GB/s theoretical).
+- **RAM speed vs Maya GLM decode** (DDR4-2666 RDIMMs run at 3200; memtester 16 x 5 GB, 0 failures,
+  ECC 0/0): triad 88.6 / 94.7 / 101.4 GB/s at 2666 / 2933 / 3200; GLM decode (3 cards, short /
+  after 29K) 36.4/35.2, 38.1/36.6, 37.4/37.0 tok/s; prefill ~1,050-1,060 throughout.
+- **CPU-lane threads vs GLM decode** (`STRATA_GLM_CPU_LANE`, default 22): 22 threads 37.4/37.0,
+  16 38.9/37.3, 12 37.1/34.5, 8 32.9/30.6 tok/s. Flat above ~16.
+- **Where GLM's time goes:** the CPU expert lane takes ~20 of ~27 ms per token. GLM decode is
+  bound by CPU compute (AVX2; Zen 3 has no AVX-512), not RAM bandwidth.
+- **CCD pinning:** GLM confined to 2 CCDs loses ~60% decode (it is starved below its compute
+  limit at ~100 GB/s). Basalt gains 13-17% decode, and runs steadier, with fewer CPU workers
+  pinned to one CCD. So the two need opposite treatment; an even core split between them is wrong.
+- **CPU upgrade verdict:** an 8-CCD Milan (74F3, 75F3, 7543, 7643; 256 MB L3 against the 7443's
+  128 MB) would add clock and cache, not much for a compute-bound lane: a few percent on GLM,
+  nothing on Basalt (GPU-bound: the MXFP8 subagent ran as fast on two cards with ~17% of its
+  experts in RAM as on three with none). DeepSeek's CPU lane (~69% of expert work in
+  maya-deepseek-max) was never swept this way. Decided 2026-12-12: no CPU swap; spend on a GPU,
+  which moves experts off the CPU lane instead.
+
 ## PCIe host↔GPU bandwidth (`bench/pcie_bw.py`, pinned memory, GB/s)
 
 | GPU | Link while copying | Host→GPU | GPU→host |
