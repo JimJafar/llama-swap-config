@@ -1,49 +1,45 @@
 #!/usr/bin/env bash
+# switch-profile.sh PROFILE: load one of the card layouts (profile_switcher.py's dropdown).
+#
+#   qwen4-glm        Basalt-Qwen4-35B-MXFP8 (5070 Ti + MSI)  + maya-glm (3090 + ZOTAC)  <- the default
+#   fn-glm           Basalt-Q4KXL (Qwen 3.8 Flash-Next)       + maya-glm
+#   qwen4-deepseek   Basalt-Qwen4-35B-MXFP8                   + maya-deepseek
+#   fn-deepseek      Basalt-Q4KXL                             + maya-deepseek
+#   deepseek-max     maya-deepseek-max on all four cards (pinned; see pin.sh)
+#
+# The entries swap each other out themselves: the two Basalt entries' cmds unload each other
+# (free-models.sh), maya-glm and maya-deepseek share the swap group "beside-basalt", and
+# maya-deepseek-max's cmd unloads everything and sets the pin. Leaving deepseek-max takes an
+# explicit unload and `pin.sh off`, since its group is persistent and the pin stops the others.
+# (2026-12-14, replaced the Qwen 3.8 27B profiles, whose models were removed.)
 set -euo pipefail
 
-PROFILE=${1:-}
-case "$PROFILE" in
-27b) WORKLOAD=Q3.8-27B-IQ4XS ;;
-dflash2) WORKLOAD=Q3.8-27B-IQ4XS-DF2 ;;
-q6) WORKLOAD=Q3.8-27B-Q6KM ;;
+ROOT=/home/jim/llama-swap
+BASE_URL=${LLAMA_SWAP_URL:-http://127.0.0.1:8033}
+
+case "${1:-}" in
+qwen4-glm) MODELS=(Basalt-Qwen4-35B-MXFP8 maya-glm) ;;
+fn-glm) MODELS=(Basalt-Q4KXL maya-glm) ;;
+qwen4-deepseek) MODELS=(Basalt-Qwen4-35B-MXFP8 maya-deepseek) ;;
+fn-deepseek) MODELS=(Basalt-Q4KXL maya-deepseek) ;;
+deepseek-max) MODELS=(maya-deepseek-max) ;;
 *)
-	echo "Usage: $0 {27b|dflash2|q6}" >&2
+	echo "Usage: $0 {qwen4-glm|fn-glm|qwen4-deepseek|fn-deepseek|deepseek-max}" >&2
 	exit 64
 	;;
 esac
 
-BASE_URL=${LLAMA_SWAP_URL:-http://127.0.0.1:8033}
-
-# The sdlc-factory's model is PERSISTENT (group `factory-resident`) so it cannot be
-# swapped out from under a running Task -- a cold load inside the factory's bounded
-# provider turn is what kept parking its Tasks on an infrastructure Hold.
-FACTORY_MODEL=Q3.8-27B-IQ4XS
-
-request() {
-	curl --fail-with-body --silent --show-error --max-time 900 \
-		-H 'content-type: application/json' \
-		-d "{\"model\":\"$1\",\"messages\":[{\"role\":\"user\",\"content\":\"Reply only: ready\"}],\"max_tokens\":2}" \
-		"$BASE_URL/v1/chat/completions" >/dev/null
-}
-
-# Load the WORKLOAD first. It shares a swap group with whichever Qwen profile is
-# currently resident, so requesting it evicts the previous one (e.g. Flash, which
-# fills all three cards) and frees its GPUs. Loading Gemma first failed when Flash
-# was still holding the Zotac that Gemma needs (curl 22 / upstream error).
-#
-# Because the factory model is now PERSISTENT, membership no longer evicts it, so
-# Flash-Next (which wants all three compute cards) would fail to load while it is
-# resident. Release it explicitly first -- unless the profile we are switching TO
-# is that model, in which case unloading it would be pointless churn. The unload is
-# a no-op when the model is not resident.
-if [ "$WORKLOAD" != "$FACTORY_MODEL" ]; then
-	echo "Releasing the persistent factory model..."
-	curl --silent --show-error --max-time 900 -X POST \
-		"$BASE_URL/api/models/unload/$FACTORY_MODEL" >/dev/null || true
+if [ "${MODELS[0]}" != maya-deepseek-max ]; then
+	if curl -s -m 5 "$BASE_URL/running" | grep -q '"model":"maya-deepseek-max"'; then
+		echo "Unloading maya-deepseek-max..."
+		curl --fail --silent --show-error -m 300 -X POST "$BASE_URL/api/models/unload/maya-deepseek-max" >/dev/null
+	fi
+	"$ROOT/pin.sh" off
 fi
-echo "Loading $WORKLOAD..."
-request "$WORKLOAD"
 
-# (Every profile also loaded gemma-4-E4B-MTP on the ZOTAC until 2026-11-21, when that model
-# was removed from config.yaml.)
-echo "Active profile: $PROFILE"
+# A GET through llama-swap's upstream proxy starts the entry and returns once it is ready.
+for m in "${MODELS[@]}"; do
+	echo "Loading $m..."
+	curl --fail-with-body --silent --show-error -m 900 "$BASE_URL/upstream/$m/v1/models" >/dev/null
+done
+echo "Active profile: $1"
