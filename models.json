@@ -125,7 +125,8 @@
         },
         {
           "input": [
-            "text"
+            "text",
+            "image"
           ],
           "id": "glm-uncensored",
           "contextWindow": 262144,
@@ -153,7 +154,8 @@
         },
         {
           "input": [
-            "text"
+            "text",
+            "image"
           ],
           "id": "maya-glm",
           "contextWindow": 262144,
@@ -181,7 +183,8 @@
         },
         {
           "input": [
-            "text"
+            "text",
+            "image"
           ],
           "id": "deepseek-uncensored",
           "contextWindow": 262144,
@@ -209,7 +212,8 @@
         },
         {
           "input": [
-            "text"
+            "text",
+            "image"
           ],
           "id": "maya-deepseek",
           "contextWindow": 262144,
@@ -237,7 +241,8 @@
         },
         {
           "input": [
-            "text"
+            "text",
+            "image"
           ],
           "id": "deepseek-max-uncensored",
           "contextWindow": 262144,
@@ -265,7 +270,8 @@
         },
         {
           "input": [
-            "text"
+            "text",
+            "image"
           ],
           "id": "maya-deepseek-max",
           "contextWindow": 262144,

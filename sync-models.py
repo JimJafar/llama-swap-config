@@ -92,8 +92,15 @@ CODEX_INSTRUCTIONS = Path(__file__).resolve().parent / "codex/marvin-instruction
 # string through verbatim as `reasoning.effort` and templates such as Qwen3.8's RAISE on an
 # effort they do not know.
 CODEX_EFFORTS = ("minimal", "low", "medium", "high", "xhigh", "max", "ultra")
-# Ids whose model takes images as well as text. Matched as a substring of the id.
-CODEX_IMAGE_INPUT_MARKERS = ("vision", "inkling", "hy4")
+# Models that take images as well as text, for Codex and pi alike. Matched as a substring of
+# the id or the config key (an alias such as deepseek-max-uncensored names no engine). Maya's
+# GLM-5.3-Flash and DeepSeek-V4.1-Flash read pictures ("images": true / the vision tower in their
+# Maya configs; added 2026-12-14, pi and Codex had them as text-only).
+CODEX_IMAGE_INPUT_MARKERS = ("vision", "inkling", "hy4", "deepseek", "glm")
+
+
+def takes_images(model_id: str, key: str) -> bool:
+    return any(k in s.lower() for k in CODEX_IMAGE_INPUT_MARKERS for s in (model_id, key))
 
 # Models in config.yaml that should NOT appear in models.json.
 # unlisted entries are skipped automatically; these are the rest.
@@ -424,6 +431,8 @@ REMOTE_MACHINES = [
     ("ssdnodes", "ssd-nodes.akita-betelgeuse.ts.net", 42),
     ("guybrush", "guybrush.akita-betelgeuse.ts.net", None),
     ("colin", "colin.akita-betelgeuse.ts.net", None),
+    ("mbpexpend", "mbp-expend.akita-betelgeuse.ts.net", None),
+    ("mbp13", "mbp-13.akita-betelgeuse.ts.net", None),
 ]
 
 
@@ -615,8 +624,7 @@ def codex_catalog(models: list[dict], cmds: dict[str, str], keys: dict[str, str]
             "include_skills_usage_instructions": True,
             "include_plugin_usage_instructions": False,
             "include_apps_usage_instructions": False,
-            "input_modalities": (["text", "image"]
-                                 if any(k in m["id"].lower() for k in CODEX_IMAGE_INPUT_MARKERS)
+            "input_modalities": (["text", "image"] if takes_images(m["id"], keys.get(m["id"], ""))
                                  else ["text"]),
             **codex_reasoning(spec),
             "base_instructions": instructions,
@@ -697,6 +705,10 @@ def main() -> None:
             m.update(spec["fields"])
             if spec.get("defaultLevel"):
                 levels[f"{PROVIDER_NAME}/{m['id']}"] = spec["defaultLevel"]
+        # pi's input is otherwise a curated field kept from models.json: add images for the
+        # marked models (never take them away from a hand-curated entry).
+        if takes_images(m["id"], keys.get(m["id"], "")) and "image" not in m.get("input", []):
+            m["input"] = ["text", "image"]
 
     out = {
         "providers": {
