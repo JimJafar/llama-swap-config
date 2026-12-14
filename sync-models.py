@@ -92,7 +92,7 @@ CODEX_INSTRUCTIONS = Path(__file__).resolve().parent / "codex/marvin-instruction
 # string through verbatim as `reasoning.effort` and templates such as Qwen3.8's RAISE on an
 # effort they do not know.
 CODEX_EFFORTS = ("minimal", "low", "medium", "high", "xhigh", "max", "ultra")
-# Models that take images as well as text, for Codex and pi alike. Matched as a substring of
+# Models that take images as well as text (pi's input; Codex follows pi). Matched as a substring of
 # the id or the config key (an alias such as deepseek-max-uncensored names no engine). Maya's
 # GLM-5.3-Flash and DeepSeek-V4.1-Flash read pictures ("images": true / the vision tower in their
 # Maya configs; added 2026-12-14, pi and Codex had them as text-only).
@@ -624,7 +624,9 @@ def codex_catalog(models: list[dict], cmds: dict[str, str], keys: dict[str, str]
             "include_skills_usage_instructions": True,
             "include_plugin_usage_instructions": False,
             "include_apps_usage_instructions": False,
-            "input_modalities": (["text", "image"] if takes_images(m["id"], keys.get(m["id"], ""))
+            # pi's input (the markers above, plus images curated by hand in models.json:
+            # Basalt, gemma), so Codex and pi never disagree (2026-12-14).
+            "input_modalities": (["text", "image"] if "image" in m.get("input", [])
                                  else ["text"]),
             **codex_reasoning(spec),
             "base_instructions": instructions,
