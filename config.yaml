@@ -1061,6 +1061,17 @@ models:
     #   G  D + MAYA_DS4_DRAFT_COST=1 (DSpark windows by measured cost; same tokens)  52.9-54.7 / 2,001-2,051 / 49-50  <- this
     # The RAM copy and fused launches measured level here (the page cache held the experts
     # anyway) but are kept: the copy is pinned, so nothing can evict it during a long session.
+    # CURRENT BASELINE (2026-12-15, Jim's real use; compare against this, not the essay bench):
+    # Maya 1.2.1, 1017 Maya-S, from the "request N:" lines of ~/lab/project-maya/maya-ds4-max.log
+    # (the run up to 2026-12-14; requests generating >= 300 tokens, nearly all agentic coding
+    # with a 40-128K conversation mostly reused from the prompt cache):
+    #   last 50: decode median 55 tok/s (43-83), the same at 32-100K (54) and 100-128K (56) of context
+    #   last 200: median 51, middle half 44-58, 20% at 60+; decode follows DSpark acceptance:
+    #     drafts kept < 75%: 47.8 / 75-85%: 51.6 / 85%+: 60.4 (edits, boilerplate, tool calls)
+    #   new prompt reads of 22K-179K tokens: 1,850-2,050 tok/s
+    # Against Basalt's community runs on 2x 16 GB Blackwell (61K context, 1-2-bit packs):
+    # conversation 36-40, structured 73-77, prompt 693-1,418 tok/s at 16K/64K. Jim kept Maya
+    # over a Basalt DeepSeek (2026-12-15). Re-measure the same way once 1214 Maya-S replaces 1017.
     # PINNED: starts under pin.sh, which writes ~/llama-swap/pinned; while that file names it,
     # Basalt-Q4KXL / `subagent`, maya-glm and every other entry using free-models.sh,
     # free-comfyui.sh, run-maya.sh or run-basalt.sh refuse to start (the request fails at once)
