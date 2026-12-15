@@ -15,3 +15,6 @@ maya/token-savings.json
 maya/vision-memory.json
 pinned
 basalt/*.totals.json
+
+# macOS AppleDouble metadata (written when a Mac edits files over the share)
+._*
