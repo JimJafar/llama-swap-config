@@ -2,8 +2,13 @@
 """OpenAI-compatible /v1/audio/transcriptions server on the CPU, backed by transcribe.cpp.
 
 Replaces npu/asr_server.py (the Intel NPU went with the Core Ultra). Serves any
-transcribe.cpp GGUF; llama-swap runs it with Parakeet TDT 0.6B v2 as the `parakeet-cpu`
-entry (see /home/jim/llama-swap/config.yaml). Why that model: bench/asr/README.md.
+transcribe.cpp GGUF; llama-swap runs it with Cohere Transcribe 2 (2B) as `cohere-transcribe-cpu`
+(alias `stt`) and with Parakeet TDT 0.6B v2 as `parakeet-cpu` (see
+/home/jim/llama-swap/config.yaml). Why those models: bench/asr/README.md.
+
+The request's `language` (an ISO code) is passed to the model; without one, --language is used
+(default en; "auto" lets a multilingual model detect it). --style sets the transcript style on
+models that have one (Cohere: verbatim keeps fillers and repetitions, clean drops them).
 
 Needs TRANSCRIBE_LIBRARY pointing at a shared libtranscribe (a CPU-only build:
 cmake -B build-cpu-shared -DTRANSCRIBE_BUILD_SHARED=ON -DGGML_CUDA=OFF -DGGML_NATIVE=ON)
@@ -29,6 +34,8 @@ log = logging.getLogger("cpu-asr")
 app = FastAPI(title="CPU ASR (transcribe.cpp)")
 _session = None
 _model_name = "asr"
+_default_language = "en"
+_style = "default"
 _lock = threading.Lock()
 
 
@@ -58,7 +65,7 @@ def models():
 def transcriptions(
     file: UploadFile = File(...),
     model: str = Form(""),  # noqa: ARG001 - llama-swap routes by this
-    language: str | None = Form(None),  # noqa: ARG001 - Parakeet v2 is English-only
+    language: str | None = Form(None),
     prompt: str | None = Form(None),  # noqa: ARG001 - Parakeet takes no prompt
     response_format: str = Form("json"),
     temperature: float | None = Form(None),  # noqa: ARG001 - greedy decoding
@@ -75,7 +82,7 @@ def transcriptions(
     t0 = time.monotonic()
     try:
         with _lock:
-            result = _session.run(pcm)
+            result = _session.run(pcm, **_run_kwargs(language))
     except Exception as e:  # noqa: BLE001
         log.exception("transcription failed")
         return JSONResponse({"error": str(e)}, 500)
@@ -92,17 +99,32 @@ def transcriptions(
     return {"text": text}
 
 
+def _run_kwargs(language: str | None) -> dict:
+    lang = (language or _default_language or "").strip().lower()
+    kw: dict = {}
+    if lang and lang != "auto":
+        kw["language"] = lang
+    if _style != "default":
+        kw["transcript_style"] = _style
+    return kw
+
+
 def main() -> None:
-    global _session, _model_name
+    global _session, _model_name, _default_language, _style
     ap = argparse.ArgumentParser()
     ap.add_argument("--port", type=int, required=True)
     ap.add_argument("--host", default="127.0.0.1")
     ap.add_argument("--model", required=True, help="transcribe.cpp GGUF")
     ap.add_argument("--name", default="asr", help="model id reported by /v1/models")
     ap.add_argument("--threads", type=int, default=16)
+    ap.add_argument("--language", default="en",
+                    help="language when a request names none; 'auto' to detect")
+    ap.add_argument("--style", default="default", choices=["default", "verbatim", "clean"],
+                    help="transcript style, on models that support one")
     args = ap.parse_args()
     logging.basicConfig(level=logging.INFO, format="%(asctime)s %(name)s %(message)s")
     _model_name = args.name
+    _default_language, _style = args.language, args.style
     m = transcribe_cpp.Model(args.model, backend="cpu")
     _session = m.session(n_threads=args.threads)
     _session.run(np.zeros(16000, dtype=np.float32))  # warm the graph caches

@@ -1,7 +1,11 @@
 # CPU-only speech-to-text benchmark (2026-11-19)
 
 Which STT model to run on Marvin's CPU, now that whisper-npu-asr has no NPU. Results:
-[`../results/asr-cpu-2026-11-19.jsonl`](../results/asr-cpu-2026-11-19.jsonl).
+[`../results/asr-cpu-2026-11-19.jsonl`](../results/asr-cpu-2026-11-19.jsonl) (Parakeet v2 chosen), and
+[`../results/asr-cpu-2026-12-15.jsonl`](../results/asr-cpu-2026-12-15.jsonl): Cohere Transcribe 2 (2B) at 2.40% WER
+against Parakeet v2's 3.49% (Nano 3.64%), 14x real time against ~41x; it took `stt`. That run used transcribe.cpp
+0.6.0 (`fcdf11ce`, worktree `~/lab/transcribe.cpp-060`, `build-cpu-shared/bin/transcribe-cli`, 16 threads, models in
+`/mnt/data/models/<model>/`); bench.sh still points at the 0.4.2 tree.
 
 - Engine: transcribe.cpp (github.com/handy-computer/transcribe.cpp, `adfc5021`) in `~/lab/transcribe.cpp`,
   a CPU-only build: `cmake -B build-cpu -DCMAKE_BUILD_TYPE=Release -DGGML_NATIVE=ON -DGGML_CUDA=OFF`.

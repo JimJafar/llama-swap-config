@@ -952,21 +952,47 @@ models:
     cmd: /home/jim/llama-swap/tts/run-zonos3.sh ${PORT}
     proxy: http://127.0.0.1:${PORT}
 
-    # --- STT: Parakeet TDT 0.6B v2 on the CPU (added 2026-11-19), on demand ---
-    # Marvin's speech-to-text since the NPU went (whisper-npu-asr) and Diction was retired.
+    # --- STT: Cohere Transcribe 2 (2B) on the CPU (added 2026-12-15), on demand: `stt` ---
+    # CohereLabs/cohere-transcribe-2.0 (Apache 2.0; Conformer encoder + small decoder, 14 languages,
+    # punctuation and capitals). handy-computer/cohere-transcribe-2.0-gguf Q8_0 (2.35 GB, SHA-256
+    # 5541edf2...) in /mnt/data/models/cohere-transcribe-2.0. Engine: transcribe.cpp 0.6.0
+    # (fcdf11ce, the first with cohere_v2) as a worktree ~/lab/transcribe.cpp-060, CPU-only shared
+    # build build-cpu-shared; its ABI changed, so it has its own venv ~/lab/stt-env-060 (binding
+    # 0.6.0) while parakeet-cpu keeps ~/lab/stt-env and the 0.4.2 build. Server stt/asr_server.py:
+    # the request's `language` is passed through (default en; --language auto detects it).
+    # Chosen by bench/asr (2026-12-15, same 80 LibriSpeech test-other clips, 16 threads):
+    #   cohere-transcribe-2.0 (2B)  2.40% WER, 14.3x real time, 29.5 s clip in 2.1 s  <- this
+    #   cohere-transcribe-2.0-nano  3.64% WER, 41.7x, 0.69 s (no better than Parakeet here)
+    #   parakeet-tdt-0.6b-v2        3.49% WER, 40.8x, 0.67 s
+    # (1 point of WER = ~14 words of 1367.) Same OpenAI API as parakeet-cpu; group "cpu-tts".
+  cohere-transcribe-cpu:
+    ttl: 300
+    aliases:
+      - stt
+    checkEndpoint: /health
+    env:
+      - TRANSCRIBE_LIBRARY=/home/jim/lab/transcribe.cpp-060/build-cpu-shared/src/libtranscribe.so
+      - CUDA_VISIBLE_DEVICES=
+    cmd: >-
+      /home/jim/lab/stt-env-060/bin/python /home/jim/llama-swap/stt/asr_server.py --port ${PORT}
+      --model /mnt/data/models/cohere-transcribe-2.0/cohere-transcribe-2.0-Q8_0.gguf
+      --name cohere-transcribe-cpu --threads 16
+    proxy: http://127.0.0.1:${PORT}
+
+    # --- STT: Parakeet TDT 0.6B v2 on the CPU (added 2026-11-19), on demand by name ---
+    # Marvin's speech-to-text from when the NPU went (whisper-npu-asr) until 2026-12-15, when
+    # cohere-transcribe-cpu took the `stt` alias; kept as the faster fallback (~3x quicker).
     # English only, punctuation and capitals. stt/asr_server.py (OpenAI-compatible) over
     # transcribe.cpp's CPU-only shared build in ~/lab/transcribe.cpp/build-cpu-shared, venv
     # ~/lab/stt-env. Model: handy-computer/parakeet-tdt-0.6b-v2-gguf Q8_0 (730 MB, SHA-256
     # f0d0e99c...). Chosen by bench/asr (CPU, LibriSpeech test-other sample): 3.49% WER,
     # ~40x real time on 16 threads; Granite 5.0 TurboCTC was 2.55% but has no punctuation.
-    # POST /v1/audio/transcriptions (multipart `file`, any format ffmpeg reads; model=parakeet-cpu
-    # or stt); response_format json, text or verbose_json (segments). Group "cpu-tts".
+    # POST /v1/audio/transcriptions (multipart `file`, any format ffmpeg reads; model=parakeet-cpu);
+    # response_format json, text or verbose_json (segments). Group "cpu-tts".
     # MEASURED 2026-11-19: 29.5 s clip in 0.69 s warm (16 threads).
   parakeet-cpu:
     # ttl 300 (2026-12-11, Jim's call): unloads after 5 idle minutes instead of staying loaded.
     ttl: 300
-    aliases:
-      - stt
     checkEndpoint: /health
     env:
       - TRANSCRIBE_LIBRARY=/home/jim/lab/transcribe.cpp/build-cpu-shared/src/libtranscribe.so
@@ -974,7 +1000,7 @@ models:
     cmd: >-
       /home/jim/lab/stt-env/bin/python /home/jim/llama-swap/stt/asr_server.py --port ${PORT}
       --model /mnt/data/models/parakeet-tdt-0.6b-v2/parakeet-tdt-0.6b-v2-Q8_0.gguf
-      --name parakeet-cpu --threads 16
+      --name parakeet-cpu --threads 16 --language auto
     proxy: http://127.0.0.1:${PORT}
 
     # ############################################################################## #
@@ -1177,7 +1203,8 @@ groups:
       # brain, ZOTAC, ~4.2 GiB with MTP. Preloaded, so the first wake word answers at once.
       - Qwen3.5-4B
   "cpu-tts":
-    # The CPU voice models (2026-11-18): BlueTTS, ZONOS3-Mini and (2026-11-19) the Parakeet STT.
+    # The CPU voice models (2026-11-18): BlueTTS, ZONOS3-Mini, (2026-11-19) the Parakeet STT and
+    # (2026-12-15) Cohere Transcribe 2.
     # They use no GPU, so they coexist with each other and swap out nothing (swap:false,
     # exclusive:false), and aren't held resident (persistent:false).
     swap: false
@@ -1186,6 +1213,7 @@ groups:
     members:
       - bluetts
       - zonos3
+      - cohere-transcribe-cpu
       - parakeet-cpu
   "beside-basalt":
     # Models on the 3090 + ZOTAC (2026-11-06), the cards Basalt-Q4KXL leaves free: loading one

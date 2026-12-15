@@ -1,0 +1,4 @@
+{"date": "2026-12-15", "engine": "transcribe.cpp 0.6.0 fcdf11ce CPU shared build (GGML_NATIVE), Q8_0, -l en", "set": "LibriSpeech test-other, 80 utts / 10 speakers / 489.2 s / 1367 words (refs.tsv)", "machine": "EPYC 7443, load avg ~1.2, Basalt-Qwen4 loaded on GPUs"}
+{"model": "cohere-transcribe-2.0", "params": "2B", "threads": 16, "wer_pct": 2.4, "rtfx": 14.3, "median_ms": 358, "p90_ms": 782, "clip_29.5s_ms": 2100, "punctuation": true}
+{"model": "cohere-transcribe-2.0-nano", "params": "450M", "threads": 16, "wer_pct": 3.64, "rtfx": 41.7, "median_ms": 123, "p90_ms": 272, "clip_29.5s_ms": 686, "punctuation": true}
+{"model": "parakeet-tdt-0.6b-v2", "params": "600M", "threads": 16, "wer_pct": 3.49, "rtfx": 40.8, "median_ms": 134, "p90_ms": 300, "clip_29.5s_ms": 672, "punctuation": true}
