@@ -237,8 +237,8 @@
             "image"
           ],
           "id": "deepseek-max-uncensored",
-          "contextWindow": 262144,
-          "maxTokens": 249036,
+          "contextWindow": 1048576,
+          "maxTokens": 996147,
           "reasoning": true,
           "thinkingLevelMap": {
             "minimal": null,
@@ -266,8 +266,8 @@
             "image"
           ],
           "id": "maya-deepseek-max",
-          "contextWindow": 262144,
-          "maxTokens": 249036,
+          "contextWindow": 1048576,
+          "maxTokens": 996147,
           "reasoning": true,
           "thinkingLevelMap": {
             "minimal": null,

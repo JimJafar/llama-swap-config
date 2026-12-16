@@ -4,7 +4,7 @@
   "--pack",
   "/mnt/data/models/DeepSeek-V4.1-Flash-1214-Maya-GGUF/Maya-XS/maya-ds4",
   "--max-context",
-  "262144",
+  "1048576",
   "--tp",
   "4",
   "--dspark",

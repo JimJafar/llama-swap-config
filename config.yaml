@@ -1078,7 +1078,7 @@ models:
     # runs it, for long DeepSeek sessions: all four cards in one tensor-parallel group of 4
     # (3090 lead, 5070 Ti, ZOTAC, MSI; uneven GGUF split by each card's room), 136 GB of the
     # experts copied into RAM and pinned (the rest of the 22% that fit in VRAM: ~69% of the
-    # expert work runs on the CPU lane, 24 threads), 256K context, DSpark drafting, images.
+    # expert work runs on the CPU lane, 24 threads), 1M context (256K until 2026-12-16), DSpark drafting, images.
     # Run config maya/maya-ds4-max.json (from Maya 1.1.77's maya-ds4.json; Maya's setup does
     # not rewrite it, so recopy its paths if an update moves files).
     # Measured 2026-11-24 (bench/llm_bench.py straight on Maya, 2 runs each after a warm-up;
@@ -1107,6 +1107,17 @@ models:
     # refusal direction and Maya-XS's sampling 0.6 / 0.95 / top-k 20 from Maya's setup; the run settings above
     # unchanged). Everything above was measured on 1017 Maya-S: compare 1214 from the request lines of
     # maya-ds4-max.log after 2026-12-16 02:45.
+    # 2026-12-16: --max-context 1048576 (was 262144). Measured on 1214 Maya-XS (bench/llm_bench.py, then
+    # bench/deepctx.py: prompts of Maya's own source at growing depth, each extending the last; decode from
+    # the engine's request lines; bench/results/llm-ds4-max-context-2026-12-16.jsonl):
+    #   cost: caches 0.50 -> 1.95 GB a card, experts in VRAM ~5,450 -> ~4,700 a card, 70.6 -> 76.8 GB of
+    #   experts in RAM (146 GB of RAM still available). Essay decode / 29K read / decode after:
+    #     256K  62.7 / 2,166 / 62.6      1M  66.4 / 2,181 / 58.7   (run-to-run noise)
+    #   depth: decode 1,500 tokens at 104K / 239K (256K): 71.6 / 75.0; at 104K / 213K / 493K / 729K / 981K
+    #   (1M): 65.7 / 65.3 / 69.0 / 79.0 / 64.7 - flat, it follows DSpark acceptance, not depth. New tokens
+    #   read slower the deeper they sit: 2,128 tok/s from 0, 1,617 at 104-213K, 1,137 at 213-493K, 793 at
+    #   493-729K, 607 at 729-981K (a cold 981K prompt ~17 min; a conversation reuses its cache, so a turn
+    #   reads only what is new).
     # PINNED: starts under pin.sh, which writes ~/llama-swap/pinned; while that file names it,
     # Basalt-Q4KXL / `subagent`, maya-glm and every other entry using free-models.sh,
     # free-comfyui.sh, run-maya.sh or run-basalt.sh refuse to start (the request fails at once)
@@ -1122,7 +1133,7 @@ models:
       /home/jim/llama-swap/pin.sh on maya-deepseek-max
       /home/jim/llama-swap/strata/free-models.sh all
       /home/jim/llama-swap/maya/free-comfyui.sh
-      /home/jim/llama-swap/maya/run-maya.sh ${PORT} /home/jim/llama-swap/maya/maya-ds4-max.json --max-context 262144
+      /home/jim/llama-swap/maya/run-maya.sh ${PORT} /home/jim/llama-swap/maya/maya-ds4-max.json --max-context 1048576
       GPU-93ab52e5-8e61-197e-880a-aa6af5a13c74 GPU-d64df8cf-c877-b43d-d9a5-d6b0e38e504a
       GPU-af5bd53f-a1ca-d807-1ae2-7f5ef261fe1a GPU-57bbb375-a61a-6662-e9c8-447b948f0833
     # 2026-12-12: deepseek-max-uncensored = this model with Maya's refusal ablation on ("ablate": true; the direction
