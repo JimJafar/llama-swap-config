@@ -1060,6 +1060,9 @@ models:
     # maya/maya-deepseek-1214-maya-xs.overrides.json. Not re-measured yet.
     # 2026-12-16: --max-context 409600 (was 262144), Jim's choice for this pair (the 4-card max entry runs 1M):
     # not loaded yet at 400K; its start-up lines ("caches", experts in VRAM) in maya-deepseek-1214-maya-xs.log show the cost.
+    # 2026-12-16 late: Maya 1.2.21's setup (--model deepseek-1214-maya-s, run by its update) rewrote
+    # maya-deepseek-1214-maya-s.json: Maya's own S config now, sampling 1.0 / 1.0; its calibration on this pair:
+    # DSpark 49.5 vs 36.6 tok/s without (kept on). The note below on the hand copy is history.
     # 2026-12-16 evening: now 1214 Maya-S (IQ2_XXS experts), Jim's call. Maya 1.2.19's setup has no 1214 Maya-S, so
     # ~/lab/project-maya/maya-deepseek-1214-maya-s.json is the XS config copied by hand with the pack, tokenizer and
     # log repointed (sampling kept: 0.6 / 0.95 / top-k 20); tuning in maya/maya-deepseek-1214-maya-s.overrides.json
@@ -1132,6 +1135,13 @@ models:
     #   essay decode / 29K read / decode after: 56.8 / 2,042 / 54.5   (XS 66.4 / 2,181 / 58.7)
     #   depth decode at 104K / 213K / 493K / 729K / 981K: 56.7 / 63.9 / 64.1 / 63.6 / 60.6 (XS 65.7 / 65.3 / 69.0 /
     #   79.0 / 64.7); new-token reads the same as XS (2,068 / 1,583 / 1,130 / 790 / 605 tok/s).
+    # 2026-12-16 late: Maya 1.2.21 (1.2.20 added 1214 Maya-S to setup and fixed concurrent conversations corrupting
+    # each other on NVIDIA with --parallel > 1, #1743). Pack rebuilt by its setup; sampling now Maya's for S,
+    # DeepSeek's own 1.0 / 1.0 (was XS's 0.6 / 0.95 / top-k 20). Same benches (same results file):
+    #   experts in VRAM ~3,490-3,580 a card; essay / 29K read / after 59.0 / 2,050 / 54.9; depth decode 58.1 / 66.1 /
+    #   66.5 / 67.5 / 56.2; reads 2,063 / 1,574 / 1,116 / 772 / 591 - level with 1.2.19 within noise.
+    # Profile (DS4_PROF, 1.2.19, S at 1M): a decode round ~27 ms, GPU0 busy ~16.5 of it, waiting for the CPU lane
+    # only ~1.4 ms (85% of expert hits in VRAM); a 29K prompt's GPU time ~ its wall time. GPU/sync-bound, not CPU or RAM.
     # PINNED: starts under pin.sh, which writes ~/llama-swap/pinned; while that file names it,
     # Basalt-Q4KXL / `subagent`, maya-glm and every other entry using free-models.sh,
     # free-comfyui.sh, run-maya.sh or run-basalt.sh refuse to start (the request fails at once)

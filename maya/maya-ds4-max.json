@@ -28,10 +28,8 @@
   1
  ],
  "sampling": {
-  "temperature": 0.6,
-  "top_p": 0.95,
-  "top_k": 20,
-  "min_p": 0.0
+  "temperature": 1.0,
+  "top_p": 1.0
  },
  "reasoning_effort": "high",
  "lib_dirs": [
@@ -59,7 +57,7 @@
   "quant": "DeepSeek-V4.1-Flash-1214",
   "ds4_quant": "1214-maya-s",
   "model_dir": "/mnt/data/models/DeepSeek-V4.1-Flash-1214-Maya-GGUF/Maya-S",
-  "written": "2026-12-16 19:55 (by hand: Maya 1.2.19 has no 1214 Maya-S; pack by tools/ds4/pack_gguf.py --drafter dspark-xs2.json)",
+  "written": "2026-12-16 23:35 (by hand from Maya 1.2.21's setup for 1214 Maya-S: its pack and sampling)",
   "ablate": "loaded"
  },
  "ablate": {
