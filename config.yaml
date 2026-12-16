@@ -1060,12 +1060,16 @@ models:
     # maya/maya-deepseek-1214-maya-xs.overrides.json. Not re-measured yet.
     # 2026-12-16: --max-context 409600 (was 262144), Jim's choice for this pair (the 4-card max entry runs 1M):
     # not loaded yet at 400K; its start-up lines ("caches", experts in VRAM) in maya-deepseek-1214-maya-xs.log show the cost.
-    checkEndpoint: /v1/models
+    # 2026-12-16 evening: now 1214 Maya-S (IQ2_XXS experts), Jim's call. Maya 1.2.19's setup has no 1214 Maya-S, so
+    # ~/lab/project-maya/maya-deepseek-1214-maya-s.json is the XS config copied by hand with the pack, tokenizer and
+    # log repointed (sampling kept: 0.6 / 0.95 / top-k 20); tuning in maya/maya-deepseek-1214-maya-s.overrides.json
+    # (renamed from the XS one). Pack: tools/ds4/pack_gguf.py --model .../Maya-S --drafter ../dspark/dspark-xs2.json.
+    # Not loaded on this pair yet (log: maya-deepseek-1214-maya-s.log).
     proxy: http://127.0.0.1:${PORT}
     useModelName: deepseek-v4.1-flash-1214
     cmd: >-
       /home/jim/llama-swap/maya/free-comfyui.sh
-      /home/jim/llama-swap/maya/run-maya.sh ${PORT} /home/jim/lab/project-maya/maya-deepseek-1214-maya-xs.json --max-context 409600
+      /home/jim/llama-swap/maya/run-maya.sh ${PORT} /home/jim/lab/project-maya/maya-deepseek-1214-maya-s.json --max-context 409600
       GPU-af5bd53f-a1ca-d807-1ae2-7f5ef261fe1a GPU-93ab52e5-8e61-197e-880a-aa6af5a13c74
     # 2026-12-12: deepseek-uncensored = this model with Maya's refusal ablation on ("ablate": true; the direction
     # file is in the Maya config's "ablate" block). The plain name takes the config's ablate.default.
@@ -1120,6 +1124,14 @@ models:
     #   read slower the deeper they sit: 2,128 tok/s from 0, 1,617 at 104-213K, 1,137 at 213-493K, 793 at
     #   493-729K, 607 at 729-981K (a cold 981K prompt ~17 min; a conversation reuses its cache, so a turn
     #   reads only what is new).
+    # 2026-12-16 evening: now 1214 Maya-S (IQ2_XXS experts, 6 shards; shards 5-6 are XS's Engram shards, reflinked,
+    # so the two share those 161 GB on disk). Pack by tools/ds4/pack_gguf.py (setup has no 1214 Maya-S) with
+    # dspark-xs2; run settings and sampling unchanged. Same benches at 1M (bench/results/llm-ds4-max-maya-s-2026-12-16.jsonl),
+    # S against XS:
+    #   memory: experts in VRAM ~3,330-3,460 a card (XS ~4,700), 109.8 GB of experts in RAM (XS 76.8), 117 GB RAM left
+    #   essay decode / 29K read / decode after: 56.8 / 2,042 / 54.5   (XS 66.4 / 2,181 / 58.7)
+    #   depth decode at 104K / 213K / 493K / 729K / 981K: 56.7 / 63.9 / 64.1 / 63.6 / 60.6 (XS 65.7 / 65.3 / 69.0 /
+    #   79.0 / 64.7); new-token reads the same as XS (2,068 / 1,583 / 1,130 / 790 / 605 tok/s).
     # PINNED: starts under pin.sh, which writes ~/llama-swap/pinned; while that file names it,
     # Basalt-Q4KXL / `subagent`, maya-glm and every other entry using free-models.sh,
     # free-comfyui.sh, run-maya.sh or run-basalt.sh refuse to start (the request fails at once)

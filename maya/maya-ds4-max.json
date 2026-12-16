@@ -2,7 +2,7 @@
  "exe": "/home/jim/lab/project-maya/build/maya-ds4",
  "args": [
   "--pack",
-  "/mnt/data/models/DeepSeek-V4.1-Flash-1214-Maya-GGUF/Maya-XS/maya-ds4",
+  "/mnt/data/models/DeepSeek-V4.1-Flash-1214-Maya-GGUF/Maya-S/maya-ds4",
   "--max-context",
   "1048576",
   "--tp",
@@ -19,7 +19,7 @@
   "off"
  ],
  "cwd": "/home/jim/lab/project-maya",
- "tokenizer": "/mnt/data/models/DeepSeek-V4.1-Flash-1214-Maya-GGUF/Maya-XS/maya-ds4/tokenizer",
+ "tokenizer": "/mnt/data/models/DeepSeek-V4.1-Flash-1214-Maya-GGUF/Maya-S/maya-ds4/tokenizer",
  "model_name": "deepseek-v4.1-flash-1214",
  "gpu": [
   2,
@@ -57,9 +57,9 @@
   "family": "deepseek",
   "models_dir": "/mnt/data/models",
   "quant": "DeepSeek-V4.1-Flash-1214",
-  "ds4_quant": "1214-maya-xs",
-  "model_dir": "/mnt/data/models/DeepSeek-V4.1-Flash-1214-Maya-GGUF/Maya-XS",
-  "written": "2026-12-16 02:41",
+  "ds4_quant": "1214-maya-s",
+  "model_dir": "/mnt/data/models/DeepSeek-V4.1-Flash-1214-Maya-GGUF/Maya-S",
+  "written": "2026-12-16 19:55 (by hand: Maya 1.2.19 has no 1214 Maya-S; pack by tools/ds4/pack_gguf.py --drafter dspark-xs2.json)",
   "ablate": "loaded"
  },
  "ablate": {
