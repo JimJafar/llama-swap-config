@@ -1053,12 +1053,17 @@ models:
     # maya/maya-ds4.overrides.json) 29.2 / 1,048 / 26.3. Images on. Maya 1.1.77 since 2026-11-24, 1.1.81 since
     # 2026-11-25 (its setup's speed calibration turned DSpark off: 24.3 vs 29.5 tok/s without).
     # All four cards and the RAM, fastest: maya-deepseek-max below.
+    # 2026-12-16: DeepSeek-V4.1-Flash-1214 Maya-XS (IQ1_S experts, KLD 0.201; 1017 Maya-S deleted) on Maya 1.2.19,
+    # Jim trying it for speed; Maya-S of 1214 follows if the quality falls short. Config written by Maya's setup
+    # (--model deepseek-1214-maya-xs --gpus 0,2): ~/lab/project-maya/maya-deepseek-1214-maya-xs.json, DSpark
+    # (dspark-xs2) on, Maya-XS's sampling 0.6 / 0.95 / top-k 20; the tuning above in
+    # maya/maya-deepseek-1214-maya-xs.overrides.json. Not re-measured yet.
     checkEndpoint: /v1/models
     proxy: http://127.0.0.1:${PORT}
-    useModelName: deepseek-v4.1-flash
+    useModelName: deepseek-v4.1-flash-1214
     cmd: >-
       /home/jim/llama-swap/maya/free-comfyui.sh
-      /home/jim/llama-swap/maya/run-maya.sh ${PORT} /home/jim/lab/project-maya/maya-ds4.json --max-context 262144
+      /home/jim/llama-swap/maya/run-maya.sh ${PORT} /home/jim/lab/project-maya/maya-deepseek-1214-maya-xs.json --max-context 262144
       GPU-af5bd53f-a1ca-d807-1ae2-7f5ef261fe1a GPU-93ab52e5-8e61-197e-880a-aa6af5a13c74
     # 2026-12-12: deepseek-uncensored = this model with Maya's refusal ablation on ("ablate": true; the direction
     # file is in the Maya config's "ablate" block). The plain name takes the config's ablate.default.
@@ -1098,6 +1103,10 @@ models:
     # Against Basalt's community runs on 2x 16 GB Blackwell (61K context, 1-2-bit packs):
     # conversation 36-40, structured 73-77, prompt 693-1,418 tok/s at 16K/64K. Jim kept Maya
     # over a Basalt DeepSeek (2026-12-15). Re-measure the same way once 1214 Maya-S replaces 1017.
+    # 2026-12-16: now DeepSeek-V4.1-Flash-1214 Maya-XS on Maya 1.2.19 (pack, tokenizer, drafter dspark-xs2, 1214's
+    # refusal direction and Maya-XS's sampling 0.6 / 0.95 / top-k 20 from Maya's setup; the run settings above
+    # unchanged). Everything above was measured on 1017 Maya-S: compare 1214 from the request lines of
+    # maya-ds4-max.log after 2026-12-16 02:45.
     # PINNED: starts under pin.sh, which writes ~/llama-swap/pinned; while that file names it,
     # Basalt-Q4KXL / `subagent`, maya-glm and every other entry using free-models.sh,
     # free-comfyui.sh, run-maya.sh or run-basalt.sh refuse to start (the request fails at once)
@@ -1108,7 +1117,7 @@ models:
     # and its next request starts it again (~90 s).
     checkEndpoint: /v1/models
     proxy: http://127.0.0.1:${PORT}
-    useModelName: deepseek-v4.1-flash
+    useModelName: deepseek-v4.1-flash-1214
     cmd: >-
       /home/jim/llama-swap/pin.sh on maya-deepseek-max
       /home/jim/llama-swap/strata/free-models.sh all

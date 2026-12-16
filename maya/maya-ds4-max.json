@@ -2,7 +2,7 @@
  "exe": "/home/jim/lab/project-maya/build/maya-ds4",
  "args": [
   "--pack",
-  "/mnt/data/models/DeepSeek-V4.1-Flash-1017-GGUF/Maya-S/maya-ds4",
+  "/mnt/data/models/DeepSeek-V4.1-Flash-1214-Maya-GGUF/Maya-XS/maya-ds4",
   "--max-context",
   "262144",
   "--tp",
@@ -10,7 +10,7 @@
   "--dspark",
   "on",
   "--ablate",
-  "/mnt/data/models/refusal-directions/DeepSeek-V4.1-Flash-refusal-direction.gguf",
+  "/mnt/data/models/refusal-directions/DeepSeek-V4.1-Flash-1214-refusal-direction.gguf",
   "--ablate-default",
   "off",
   "--parallel",
@@ -19,8 +19,8 @@
   "off"
  ],
  "cwd": "/home/jim/lab/project-maya",
- "tokenizer": "/mnt/data/models/DeepSeek-V4.1-Flash-1017-GGUF/Maya-S/maya-ds4/tokenizer",
- "model_name": "deepseek-v4.1-flash",
+ "tokenizer": "/mnt/data/models/DeepSeek-V4.1-Flash-1214-Maya-GGUF/Maya-XS/maya-ds4/tokenizer",
+ "model_name": "deepseek-v4.1-flash-1214",
  "gpu": [
   2,
   3,
@@ -28,8 +28,10 @@
   1
  ],
  "sampling": {
-  "temperature": 1.0,
-  "top_p": 1.0
+  "temperature": 0.6,
+  "top_p": 0.95,
+  "top_k": 20,
+  "min_p": 0.0
  },
  "reasoning_effort": "high",
  "lib_dirs": [
@@ -54,16 +56,16 @@
  "installer": {
   "family": "deepseek",
   "models_dir": "/mnt/data/models",
-  "quant": "DeepSeek-V4.1-Flash-1017",
-  "ds4_quant": "maya-s",
-  "model_dir": "/mnt/data/models/DeepSeek-V4.1-Flash-1017-GGUF/Maya-S",
-  "written": "2026-11-24 09:58",
+  "quant": "DeepSeek-V4.1-Flash-1214",
+  "ds4_quant": "1214-maya-xs",
+  "model_dir": "/mnt/data/models/DeepSeek-V4.1-Flash-1214-Maya-GGUF/Maya-XS",
+  "written": "2026-12-16 02:41",
   "ablate": "loaded"
  },
  "ablate": {
-  "file": "/mnt/data/models/refusal-directions/DeepSeek-V4.1-Flash-refusal-direction.gguf",
-  "model": "DeepSeek-V4.1-Flash",
-  "fitted_on": "Maya-S"
+  "file": "/mnt/data/models/refusal-directions/DeepSeek-V4.1-Flash-1214-refusal-direction.gguf",
+  "model": "DeepSeek-V4.1-Flash-1214",
+  "fitted_on": "Ref-FP"
  },
  "fit_max_tokens": true
 }
