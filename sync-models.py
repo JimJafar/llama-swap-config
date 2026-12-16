@@ -111,6 +111,7 @@ EXCLUDES = {
     "zonos3",               # TTS (CPU), not a chat model
     "cohere-transcribe-cpu",  # STT (CPU), not a chat model
     "parakeet-cpu",         # STT (CPU), not a chat model
+    "h2o-lightning-4b",     # System 1 decision model behind h2o-shim (16K, thinking off); stays listed in llama-swap
     "qwen38-27b-nvfp4",     # vLLM 27B — not exposed to pi (remove to include)
 }
 
