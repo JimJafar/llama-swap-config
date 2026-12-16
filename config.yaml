@@ -1058,12 +1058,14 @@ models:
     # (--model deepseek-1214-maya-xs --gpus 0,2): ~/lab/project-maya/maya-deepseek-1214-maya-xs.json, DSpark
     # (dspark-xs2) on, Maya-XS's sampling 0.6 / 0.95 / top-k 20; the tuning above in
     # maya/maya-deepseek-1214-maya-xs.overrides.json. Not re-measured yet.
+    # 2026-12-16: --max-context 409600 (was 262144), Jim's choice for this pair (the 4-card max entry runs 1M):
+    # not loaded yet at 400K; its start-up lines ("caches", experts in VRAM) in maya-deepseek-1214-maya-xs.log show the cost.
     checkEndpoint: /v1/models
     proxy: http://127.0.0.1:${PORT}
     useModelName: deepseek-v4.1-flash-1214
     cmd: >-
       /home/jim/llama-swap/maya/free-comfyui.sh
-      /home/jim/llama-swap/maya/run-maya.sh ${PORT} /home/jim/lab/project-maya/maya-deepseek-1214-maya-xs.json --max-context 262144
+      /home/jim/llama-swap/maya/run-maya.sh ${PORT} /home/jim/lab/project-maya/maya-deepseek-1214-maya-xs.json --max-context 409600
       GPU-af5bd53f-a1ca-d807-1ae2-7f5ef261fe1a GPU-93ab52e5-8e61-197e-880a-aa6af5a13c74
     # 2026-12-12: deepseek-uncensored = this model with Maya's refusal ablation on ("ablate": true; the direction
     # file is in the Maya config's "ablate" block). The plain name takes the config's ablate.default.
