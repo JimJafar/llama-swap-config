@@ -183,8 +183,9 @@ preload:
   # NOTE: `preload` only works for CHAT-shaped backends. llama-swap warms a preloaded
   # model with a chat request, so an ASR/TTS backend 404s and llama-swap then STOPS the
   # process it just started (observed for whisper-npu-asr and chatterbox-turbo).
-  # chatterbox-turbo is therefore warmed through its real endpoint by stt-warmup
-  # (warmup-stt.sh) instead of being listed here.
+  # chatterbox-turbo was therefore warmed through its real endpoint by stt-warmup
+  # (warmup-stt.sh) instead of being listed here; both were deleted 2026-12-17, so a
+  # non-chat backend now loads on its first request.
   #
   # 2026-09-30: STRATA IS THE ONLY PRELOADED AND THE ONLY PERSISTENT MODEL (Jim's
   # call). It serves the `subagent` alias and the librarian curator. gemma-4-E4B-MTP,
@@ -608,8 +609,8 @@ models:
     # whisper-npu-asr (distil-whisper/distil-medium.en int8 on the Core Ultra 7 265KF's NPU
     # through OpenVINO GenAI, fixed port 5823) was the dictation ASR from 2026-08-04. The NPU
     # went with that CPU in the EPYC upgrade, and the entry was deleted 2026-12-17 with the
-    # `dictation` group (ASR + cleanup kept resident together). Its server, export recipe and
-    # benchmarks stay in npu/ (npu/README.md).
+    # `dictation` group (ASR + cleanup kept resident together), its server and notes (npu/,
+    # in git history before 2026-12-17), the model and its venv (~/lab/npu-env).
 
     # parakeet-asr (Parakeet TDT 0.6B in achetronic/parakeet on the ZOTAC, the GPU ASR fallback)
     # removed 2026-12-11 (Jim's call). parakeet-cpu (`stt`) remains.

@@ -14,7 +14,8 @@ against Parakeet v2's 3.49% (Nano 3.64%), 14x real time against ~41x; it took `s
 - Audio: 80 LibriSpeech test-other utterances, 8 from each of 10 offsets (0, 290, ... 2610) of the
   `openslr/librispeech_asr` `other`/`test` split via datasets-server; ids and transcripts in `refs.tsv`.
   Stored as 16 kHz WAV in `~/lab/asr-bench/audio/<id>.wav` (rebuildable from the ids).
-- Score: `score.py`, WER after Whisper's EnglishTextNormalizer (the Open ASR Leaderboard's); time is
+- Score: `score.py`, WER after Whisper's EnglishTextNormalizer (the Open ASR Leaderboard's), run by
+  `uv run --with transformers==4.50.2` (it was ~/lab/npu-env until 2026-12-17; same scores); time is
   transcribe.cpp's own mel + encode + decode per file, model load excluded. The 29.5 s clip is the
   first six utterances concatenated.
 
