@@ -86,8 +86,8 @@ def chat(base, model, prompt, max_tokens, timeout=1800):
     return res
 
 
-# The voice stack (ZOTAC + NPU) stayed loaded in the 2026-10-09 baseline; h2o-lightning-4b (ZOTAC) joined it later.
-KEEP = ("whisper-npu-asr", "s1-mini", "chatterbox-turbo", "h2o-lightning-4b")
+# The voice stack (ZOTAC; whisper-npu-asr on the NPU until 2026-12-17) stayed loaded in the 2026-10-09 baseline; h2o-lightning-4b (ZOTAC) joined it later.
+KEEP = ("s1-mini", "chatterbox-turbo", "h2o-lightning-4b")
 
 
 def unload_others(base, model):

@@ -59,7 +59,8 @@ healthCheckTimeout: 600
 # Models get ports from 5900 up (the default, 5800, overlapped fixed ports: alexa-marvin's
 # TTS server holds 5811, so bge-m3 drew 5811 on 2026-10-13, failed to bind and exited, and
 # s1-mini drew 5823, the port alexa-marvin's speech-to-text bridge expects for whisper).
-# Ports below 5900 are for fixed services: crispasr TTS 5811, whisper-npu-asr 5823.
+# Ports below 5900 are for fixed services: crispasr TTS 5811 (and whisper-npu-asr's 5823 until
+# that entry was deleted 2026-12-17).
 startPort: 5900
 
 # Expose model `aliases` as extra entries in /v1/models (default false). Needed
@@ -95,7 +96,8 @@ hooks:
       - maya-glm
       # 2026-10-30: the dictation and voice-assistant models (whisper-npu-asr, s1-mini,
       # Qwen3.5-4B, chatterbox-turbo) are no longer preloaded, and are hidden: Jim moved
-      # to a commercial product. Their entries are kept and load on demand by name.
+      # to a commercial product. Their entries are kept and load on demand by name
+      # (whisper-npu-asr's was deleted 2026-12-17: the NPU went with the Core Ultra CPU).
       # h2o-lightning-4b (System 1, behind h2o-shim) is on demand too, but stays listed.
       # bge-m3 was preloaded for markdown-rag until 2026-11-04, when markdown-rag was retired
       # (the-archivist replaced it); it now loads only on request.
@@ -597,51 +599,24 @@ models:
     # ############### #
     # DICTATION       #
     # ############### #
-    # Speech-to-text dictation pipeline (added 2026-07-26; ASR moved to the NPU 2026-08-04).
-    # Capture (ASR on the NPU) + cleanup (LLM on the ZOTAC) kept RESIDENT TOGETHER via the
-    # `dictation` group (swap:false; defined at the bottom of this file) so a capture ->
-    # cleanup round trip never unloads/reloads between steps.
+    # What is left of the dictation pipeline (2026-07-26 to 2026-10-30, when Jim moved
+    # dictation and voice to a commercial product): the cleanup LLM, qwen-clean-2b, on
+    # demand by name, and notes on a parked ASR candidate.
+    # Speech-to-text is now on the CPU: cohere-transcribe-cpu (`stt`) and parakeet-cpu, in
+    # the STT entries near the end of the models (group "cpu-tts").
     #
-    # ASR now runs ENTIRELY on the Core Ultra 7 265KF's NPU (13 TOPS) via OpenVINO GenAI's
-    # static WhisperPipeline -- NO GPU, so the ASR leg works even while 3-GPU --fit models
-    # hold GPU 0. Cleanup (qwen-clean-2b) is the only dictation member left on the ZOTAC.
-    #
-    # FLOW: POST /v1/audio/transcriptions (model=whisper-npu-asr) -> transcript
-    #    -> POST /v1/chat/completions   (model=qwen-clean-2b) -> clean text.
-    # llama-swap routes each request by its `model` field; the group keeps both loaded.
-    #
-    # --- ASR: distil-whisper/distil-medium.en (int8) on the Intel NPU --------------------
-    # Added 2026-08-04 (replaces parakeet-asr as the primary dictation ASR). ~1.5s per clip
-    # (fixed 30s-window encoder floor; still faster than real-time), WER closest to Parakeet
-    # of the NPU options (~2% vs ~1.4% on LibriSpeech test-clean). Server: npu/asr_server.py
-    # (FastAPI, OpenAI /v1/audio/transcriptions) over ov_genai.WhisperPipeline(device="NPU",
-    # static). Export recipe + decoder patcher + full benchmark matrix: npu/README.md.
-    # LD_LIBRARY_PATH is REQUIRED -- the rootless NPU Level Zero driver lives in the venv's
-    # openvino/libs dir (the loader does not self-locate).
-  whisper-npu-asr:
-    # HIDDEN, NOT PRELOADED (2026-10-30): Jim moved dictation and voice to a commercial
-    # product. Config kept; loads on demand by name.
-    unlisted: true
-    checkEndpoint: /health
-    env:
-      - LD_LIBRARY_PATH=/home/jim/lab/npu-env/lib/python3.13/site-packages/openvino/libs
-      # Runs on the NPU. Pinned to NO GPU so it can never claim ZOTAC VRAM.
-      - CUDA_VISIBLE_DEVICES=
-    cmd: |
-      # SIGTERM on unload is clean (uvicorn shuts down); no cmdStop needed.
-      /home/jim/lab/npu-env/bin/python /home/jim/llama-swap/npu/asr_server.py --port 5823
-      --model-dir /mnt/data/models/distil-medium.en-npu
-    # FIXED PORT 5823 (2026-10-13): alexa-marvin's Wyoming bridge on Colin calls
-    # http://100.86.157.12:5823 directly (the server binds 0.0.0.0), so it cannot
-    # take whatever port llama-swap hands out.
-    proxy: http://127.0.0.1:5823
+    # whisper-npu-asr (distil-whisper/distil-medium.en int8 on the Core Ultra 7 265KF's NPU
+    # through OpenVINO GenAI, fixed port 5823) was the dictation ASR from 2026-08-04. The NPU
+    # went with that CPU in the EPYC upgrade, and the entry was deleted 2026-12-17 with the
+    # `dictation` group (ASR + cleanup kept resident together). Its server, export recipe and
+    # benchmarks stay in npu/ (npu/README.md).
 
     # parakeet-asr (Parakeet TDT 0.6B in achetronic/parakeet on the ZOTAC, the GPU ASR fallback)
     # removed 2026-12-11 (Jim's call). parakeet-cpu (`stt`) remains.
 
-    # --- MOSS-Transcribe-Diarize 0.9B (PARKED 2026-10-18, revisit after the EPYC upgrade) ---
-    # Candidate replacement for whisper-npu-asr (the NPU goes with the Core Ultra CPU) and a
-    # meeting transcriber: one pass gives text, segment timestamps and speaker labels (S1, S2...).
+    # --- MOSS-Transcribe-Diarize 0.9B (PARKED 2026-10-18) ---
+    # Was the candidate replacement for whisper-npu-asr (the CPU entries above took that role);
+    # still of interest as a meeting transcriber: one pass gives text, segment timestamps and speaker labels (S1, S2...).
     # English + Chinese only. Not streaming. Apache-2.0.
     #   Model:   /mnt/data/models/moss-transcribe-diarize/MOSS-Transcribe-Diarize-Q8_0.gguf
     #            (987 MB, SHA-256 2f9039f1..., from handy-computer/moss-transcribe-diarize-gguf;
@@ -664,18 +639,18 @@ models:
     # VRAM grows ~0.3 GB per minute of audio (one-pass KV) and speed drops with length: an hour
     # would need ~19 GB and ~8-10 min. For meetings, chunk into 10-15 min pieces (speaker labels
     # then restart per chunk and need matching) or run whole files on the 3090 with Strata out.
-    # Dictation-sized requests fit beside the voice stack on the ZOTAC (~1.7 GB).
-    # MISSING: an OpenAI-compatible /v1/audio/transcriptions server that keeps the model loaded
-    # (like npu/asr_server.py). transcribe.cpp ships none; the Python bindings
-    # (transcribe_cpp.Model(path, backend="cuda").session().run(pcm_f32_16k, diarize="on"))
-    # are enough to write one. Once it exists, uncomment and adjust:
+    # Dictation-sized requests need ~1.7 GB of VRAM (the ZOTAC would do).
+    # MISSING: a server for it. stt/asr_server.py (the CPU STT entries) is the start: it loads
+    # transcribe.cpp with backend="cpu" and does not diarize; MOSS needs backend="cuda" and
+    # session().run(pcm_f32_16k, diarize="on") with the speaker labels returned. Then uncomment
+    # and adjust:
     #
     # moss-asr:
     #   unlisted: true
     #   checkEndpoint: /health
     #   env:
     #     - TRANSCRIBE_LIBRARY=/home/jim/lab/transcribe.cpp/build-shared/src/libtranscribe.so
-    #     - CUDA_VISIBLE_DEVICES=GPU-af5bd53f-a1ca-d807-1ae2-7f5ef261fe1a   # ZOTAC, beside the voice stack
+    #     - CUDA_VISIBLE_DEVICES=GPU-af5bd53f-a1ca-d807-1ae2-7f5ef261fe1a   # ZOTAC
     #   cmd: |
     #     /home/jim/lab/transcribe-env/bin/python /home/jim/llama-swap/moss/moss_server.py
     #     --port ${PORT}
@@ -864,8 +839,8 @@ models:
     # --- TTS: chatterbox-turbo, permanently resident on the ZOTAC (added 2026-09-12) ---
     # ResembleAI Chatterbox-Turbo distilled to GGUF by cstr and served by CrispASR
     # (C++/ggml; NO Python or PyTorch at runtime). This is NOT a llama.cpp model, so
-    # it follows the whisper-npu-asr host-process pattern (host binary + env +
-    # checkEndpoint) rather than the docker-model pattern.
+    # it follows the host-process pattern (host binary + env + checkEndpoint, like the
+    # STT entries) rather than the docker-model pattern.
     #
     # Model: cstr/chatterbox-turbo-GGUF -- a two-GGUF pipeline (T3 AR text -> speech
     # tokens, then S3Gen meanflow CFM -> 24 kHz via HiFTGenerator). `-m auto` resolves
@@ -962,7 +937,8 @@ models:
     # the request's `language` is passed through (default en; --language auto detects it).
     # Chosen by bench/asr (2026-12-15, same 80 LibriSpeech test-other clips, 16 threads):
     #   cohere-transcribe-2.0 (2B)  2.40% WER, 14.3x real time, 29.5 s clip in 2.1 s  <- this
-    #   cohere-transcribe-2.0-nano  3.64% WER, 41.7x, 0.69 s (no better than Parakeet here)
+    #   cohere-transcribe-2.0-nano  3.64% WER, 41.7x, 0.69 s (no better than Parakeet here;
+    #                               its GGUF was deleted 2026-12-17)
     #   parakeet-tdt-0.6b-v2        3.49% WER, 40.8x, 0.67 s
     # (1 point of WER = ~14 words of 1367.) Same OpenAI API as parakeet-cpu; group "cpu-tts".
   cohere-transcribe-cpu:
@@ -1003,19 +979,6 @@ models:
       --name parakeet-cpu --threads 16 --language auto
     proxy: http://127.0.0.1:${PORT}
 
-    # ############################################################################## #
-    # GROUPS                                                                          #
-    #   `dictation`: keep ASR (NPU) + cleanup LLM (ZOTAC) resident together.         #
-    #     swap:false       -> members coexist; capture <-> cleanup never unloads.     #
-    #     exclusive:false  -> does NOT evict your other (ungrouped) models.           #
-    #     persistent:true  -> kept resident once loaded; a big-model load can't evict #
-    #                         it (enables coexistence). Loads on 1st request, not boot #
-    #   COEXISTENCE: whisper-npu-asr is GPU-free (runs on the NPU). qwen-clean-2b      #
-    #   sits on GPU 0 (ZOTAC), which the 3-GPU --fit models (laguna-s-2.1 /            #
-    #   qwen3.5-122B / Qwen3.6-27B-Q8) ALSO use -- don't run those concurrently with  #
-    #   CLEANUP, or GPU 0 will OOM (the NPU ASR still works). The 2-GPU entries       #
-    #   (vLLM TP + the -sm tensor TP entry, pinned to idx 1,2) coexist with it fine.   #
-    # ############################################################################## #
   # --- Project Maya (2026-10-30): its own engines for the two big MoE models ---
   # ~/lab/project-maya (v1.1.20; v1.2.1 since 2026-12-06), started by maya/run-maya.sh, which maps GPU UUIDs to
   # nvidia-smi numbers (skipping cards that aren't installed), then runs Maya's server. Maya pins most of the free RAM while loaded.
@@ -1224,8 +1187,8 @@ groups:
     # THE ALWAYS-ON STACK (2026-10-01): Strata plus the voice models. Replaces the
     # "strata" group and the voice half of "gemma-resident".
     # WHY ONE GROUP: "strata" was exclusive and "gemma-resident" was not persistent,
-    # so every Strata (re)load evicted whisper, s1-mini and chatterbox although they
-    # share no hardware (Strata: 5070 Ti + 3090; voice: NPU + ZOTAC).
+    # so every Strata (re)load evicted whisper-npu-asr (deleted 2026-12-17), s1-mini and
+    # chatterbox although they share no hardware (Strata: 5070 Ti + 3090; voice: NPU + ZOTAC).
     #   swap:false       -> members coexist; loading one never unloads another.
     #   exclusive:true   -> loading any member evicts non-persistent models, which
     #                       frees the 3090 + 5070 Ti for Strata's engine. Side effect:
@@ -1237,7 +1200,6 @@ groups:
     # chatterbox-turbo is not preloaded (preload warms with a chat request, which
     # 404s on a TTS backend); it loads on its first request and then stays.
     members:
-      - whisper-npu-asr
       - s1-mini
       - chatterbox-turbo
       # h2o-lightning-4b (2026-10-09, replaced clef-flash): the System 1 model

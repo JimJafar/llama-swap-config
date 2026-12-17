@@ -105,7 +105,6 @@ def takes_images(model_id: str, key: str) -> bool:
 # Models in config.yaml that should NOT appear in models.json.
 # unlisted entries are skipped automatically; these are the rest.
 EXCLUDES = {
-    "whisper-npu-asr",      # dictation (NPU ASR)
     "qwen-clean-2b",        # dictation (prompt cleaner)
     "bluetts",              # TTS (CPU), not a chat model
     "zonos3",               # TTS (CPU), not a chat model
