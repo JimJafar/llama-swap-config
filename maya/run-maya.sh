@@ -2,7 +2,7 @@
 # Project Maya under llama-swap:  run-maya.sh PORT CONFIG [--max-context N] UUID [UUID ...]
 #
 # CONFIG is one of Maya's own configs in ~/lab/project-maya (maya-maya-l.json for
-# GLM-5.3-Flash, maya-ds4.json for DeepSeek-V4.1-Flash-1017). The UUIDs are the GPUs
+# GLM-5.3-Flash, maya-deepseek-1214-maya-s.json for DeepSeek-V4.1-Flash-1214 Maya-S). The UUIDs are the GPUs
 # to split the layers across, in order. Cards that aren't installed are skipped, so it
 # runs on whatever is in the machine (e.g. three cards while the ZOTAC is out).
 #

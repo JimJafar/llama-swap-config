@@ -1050,7 +1050,7 @@ models:
     # models on these two cards). run-maya.sh writes the cards into the shared config at start.
     # Measured (bench/llm_bench.py, Basalt idle): Maya 1.1.56 25.6 tok/s short decode,
     # 303 tok/s reading 29K, 24.9 after it; 2026-11-16 (Maya 1.1.65, --tp 2 and the tuning in
-    # maya/maya-ds4.overrides.json) 29.2 / 1,048 / 26.3. Images on. Maya 1.1.77 since 2026-11-24, 1.1.81 since
+    # maya/maya-ds4.overrides.json, deleted 2026-12-16 with the 1017 configs) 29.2 / 1,048 / 26.3. Images on. Maya 1.1.77 since 2026-11-24, 1.1.81 since
     # 2026-11-25 (its setup's speed calibration turned DSpark off: 24.3 vs 29.5 tok/s without).
     # All four cards and the RAM, fastest: maya-deepseek-max below.
     # 2026-12-16: DeepSeek-V4.1-Flash-1214 Maya-XS (IQ1_S experts, KLD 0.201; 1017 Maya-S deleted) on Maya 1.2.19,
@@ -1128,7 +1128,7 @@ models:
     #   493-729K, 607 at 729-981K (a cold 981K prompt ~17 min; a conversation reuses its cache, so a turn
     #   reads only what is new).
     # 2026-12-16 evening: now 1214 Maya-S (IQ2_XXS experts, 6 shards; shards 5-6 are XS's Engram shards, reflinked,
-    # so the two share those 161 GB on disk). Pack by tools/ds4/pack_gguf.py (setup has no 1214 Maya-S) with
+    # so the two shared those 161 GB on disk; XS deleted 2026-12-16 late, S keeps them). Pack by tools/ds4/pack_gguf.py (setup has no 1214 Maya-S) with
     # dspark-xs2; run settings and sampling unchanged. Same benches at 1M (bench/results/llm-ds4-max-maya-s-2026-12-16.jsonl),
     # S against XS:
     #   memory: experts in VRAM ~3,330-3,460 a card (XS ~4,700), 109.8 GB of experts in RAM (XS 76.8), 117 GB RAM left
