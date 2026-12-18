@@ -13,9 +13,11 @@ context reset.
 | KIOXIA EXCERIA BASIC 1 TB (fw A1RA0104) | YFTPSKVFZ2W0 | SlimSAS adapter (faulty) | PCIe 4.0 x4 | xfs, label `kioxia`, UUID `7431057a-d46f-4a85-a0d4-22cf10425705`: the original `/mnt/data`; **off**, waiting for a working adapter |
 | Samsung Portable SSD T3 250 GB | S2WBNP0HC01278R | USB | | btrfs `BACKUP`, `/mnt/t3-backup` |
 
-**Plan:** the ADATA is mounted at `/mnt/data` instead of the KIOXIA (fstab: the KIOXIA's line commented out,
-the ADATA's moved from `/mnt/data2` to `/mnt/data`). Its layout is identical, so llama-swap, Maya, ComfyUI and
-everything else keep their paths. Check after the swap with `findmnt /mnt/data` (source should be the ADATA).
+**Since 2026-12-18 the ADATA is mounted at `/mnt/data`** instead of the KIOXIA (fstab: the KIOXIA's line
+commented out, the ADATA's moved from `/mnt/data2` to `/mnt/data`; `/mnt/data2` removed). Its layout is
+identical, so llama-swap, Maya, ComfyUI and everything else keep their paths; `rsync -a` kept every file's
+timestamp to the nanosecond, so Maya's pack (`maya-ds4/sources.json`: size + `mtime_ns`) still matches.
+Checked: h2o-lightning-4b and `subagent` (Basalt-Qwen4-35B-MXFP8) load and answer from it.
 
 Linux renumbers the NVMe drives (`nvme0`-`nvme2`) differently on most boots: refer to them by serial or by
 `/dev/disk/by-id/nvme-<model>_<serial>`, never by `nvmeN`.
@@ -95,7 +97,6 @@ Forcing that port to PCIe 2.0 in the BIOS would probably make it usable at ~2 GB
 
 - `~/adata-sx8200-fault-report.txt` was written for an ADATA return that was cancelled. It blames the drive and
   claims the PCIe link was clean, both wrong (see above); delete it.
-- `/mnt/data2` is an empty mount point once the ADATA moves to `/mnt/data`; remove it with `sudo rmdir /mnt/data2`.
 - To bring the KIOXIA back on a working adapter: uncomment its fstab line and give it a new mount point (it holds
   the same data as the ADATA as of 2026-12-18 09:55), or reformat it as spare space.
 
