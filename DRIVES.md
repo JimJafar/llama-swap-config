@@ -80,8 +80,11 @@ each time.
 | KIOXIA on adapter, socket 2: `rsync` of all 700 GB to the ADATA (0.45-1.3 GB/s) | **completed**, 18 min, no errors |
 | KIOXIA on adapter, socket 2, full-speed soak (~7 GB/s reads) | controller crashed and dropped in ~1 min |
 | KIOXIA on adapter, after reseating its SATA power (2026-12-18 evening; brought back by a PCI remove + rescan of port 40:01.2, no reboot; trained at PCIe 4.0 x4) | **crashed and dropped again after 68 s**, during the opening 24 GB write (`controller is down; will reset: CSTS=0x3`, then disabled) |
+| KIOXIA on adapter, power cycled again and remounted (adapter warm to the touch), before a planned model-load test | **crashed after ~2 min under almost no load** (a file-list compare and deleting two test files: metadata only, no `discard`); `Unable to change power state from D3cold to D0, device inaccessible`: it left the bus |
 
-**Conclusion:** reseating the power made no difference (2026-12-18 evening retest); the adapter (or its cable) cannot carry a stable PCIe link at full speed on either socket; both
+**Conclusion:** reseating the power made no difference (2026-12-18 evening retests). The failures cluster at 1-2 min
+and the adapter is warm after them, so heat on the adapter path is the likely cause; once warm it failed at near-idle
+too, so it is not safe even for light use (downloads, games). Stop testing it; the adapter (or its cable) cannot carry a stable PCIe link at full speed on either socket; both
 drives are fine. It survives moderate throughput, which fits a signal-integrity fault. Being returned; if the
 replacement adapter fails the same way, return the cable too. A loose, wide cable route was ruled out as a
 cause (no tight bends; the pairs are individually shielded, so crosstalk from overlapping runs is negligible).
