@@ -79,8 +79,9 @@ each time.
 | KIOXIA on adapter, socket 1 | controller crashed and dropped in ~2 min (writes crawled at 0.21 GB/s) |
 | KIOXIA on adapter, socket 2: `rsync` of all 700 GB to the ADATA (0.45-1.3 GB/s) | **completed**, 18 min, no errors |
 | KIOXIA on adapter, socket 2, full-speed soak (~7 GB/s reads) | controller crashed and dropped in ~1 min |
+| KIOXIA on adapter, after reseating its SATA power (2026-12-18 evening; brought back by a PCI remove + rescan of port 40:01.2, no reboot; trained at PCIe 4.0 x4) | **crashed and dropped again after 68 s**, during the opening 24 GB write (`controller is down; will reset: CSTS=0x3`, then disabled) |
 
-**Conclusion:** the adapter (or its cable) cannot carry a stable PCIe link at full speed on either socket; both
+**Conclusion:** reseating the power made no difference (2026-12-18 evening retest); the adapter (or its cable) cannot carry a stable PCIe link at full speed on either socket; both
 drives are fine. It survives moderate throughput, which fits a signal-integrity fault. Being returned; if the
 replacement adapter fails the same way, return the cable too. A loose, wide cable route was ruled out as a
 cause (no tight bends; the pairs are individually shielded, so crosstalk from overlapping runs is negligible).
@@ -97,6 +98,11 @@ Forcing that port to PCIe 2.0 in the BIOS would probably make it usable at ~2 GB
 
 - `~/adata-sx8200-fault-report.txt` was written for an ADATA return that was cancelled. It blames the drive and
   claims the PCIe link was clean, both wrong (see above); delete it.
+- After the 2026-12-18 evening retest the KIOXIA is `dead` again and `/mnt/kioxia` is still mounted on its shut-down
+  filesystem: `sudo umount /mnt/kioxia`. The soak's partial `.soak-test` file could not be deleted; remove it the next time
+  the drive is mounted. A dead drive comes back without a reboot: `echo 1 | sudo tee /sys/bus/pci/devices/0000:42:00.0/remove`,
+  then `echo 1 | sudo tee /sys/bus/pci/devices/0000:40:01.2/rescan` (the adapter's port; the board has no PCIe hot-plug,
+  so Linux never notices a power cycle on its own).
 - To bring the KIOXIA back on a working adapter: uncomment its fstab line and give it a new mount point (it holds
   the same data as the ADATA as of 2026-12-18 09:55), or reformat it as spare space.
 
