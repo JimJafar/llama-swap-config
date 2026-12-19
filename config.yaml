@@ -91,7 +91,9 @@ hooks:
       # 2026-12-10: back to Basalt-Q4KXL (`subagent` on Flash-Next, Jim's call); Basalt-Qwen4-35B on demand.
       # 2026-12-12: Basalt-Qwen4-35B-MXFP8 (`subagent`, Qwen4-35B-A3B MXFP8 on Basalt 0.7.3, Jim's call);
       # Basalt-Q4KXL (Flash-Next) on demand.
-      - Basalt-Qwen4-35B-MXFP8
+      # 2026-12-19: Basalt-Muse-Glimmer-1.5 (`subagent`, Muse Glimmer 1.5 30B NVFP4 on Basalt's draft
+      # release/muse-glimmer branch, Jim's call); Basalt-Qwen4-35B-MXFP8 on demand (`qwen4`, `subagent-uncensored`).
+      - Basalt-Muse-Glimmer-1.5
       # 2026-11-06: and maya-glm, GLM on the 3090 + ZOTAC beside it (the default pair again).
       - maya-glm
       # 2026-10-30: the dictation and voice-assistant models (whisper-npu-asr, s1-mini,
@@ -355,7 +357,7 @@ models:
     env:
       - FREE_MODELS_NO_ENGINE_WAIT=1
     cmd: >-
-      /home/jim/llama-swap/strata/free-models.sh Basalt-Qwen4-35B-MXFP8,curator-grooming,curator-harvesting,gemma-4-31B-Q4-MTP
+      /home/jim/llama-swap/strata/free-models.sh Basalt-Qwen4-35B-MXFP8,Basalt-Muse-Glimmer-1.5,curator-grooming,curator-harvesting,gemma-4-31B-Q4-MTP
       /home/jim/llama-swap/basalt/run-basalt.sh ${PORT} /home/jim/llama-swap/basalt/basalt-q4kxl.json
       GPU-d64df8cf-c877-b43d-d9a5-d6b0e38e504a,GPU-57bbb375-a61a-6662-e9c8-447b948f0833
     # `subagent` (the factory builder role, the librarian curator) moved here from Strata;
@@ -419,21 +421,68 @@ models:
       - FREE_MODELS_NO_ENGINE_WAIT=1
       - BASALT_DIR=/home/jim/lab/basalt-next
     cmd: >-
-      /home/jim/llama-swap/strata/free-models.sh Basalt-Q4KXL,curator-grooming,curator-harvesting,gemma-4-31B-Q4-MTP
+      /home/jim/llama-swap/strata/free-models.sh Basalt-Q4KXL,Basalt-Muse-Glimmer-1.5,curator-grooming,curator-harvesting,gemma-4-31B-Q4-MTP
       /home/jim/llama-swap/basalt/run-basalt.sh ${PORT} /home/jim/llama-swap/basalt/basalt-qwen4-35b-mxfp8.json
       GPU-d64df8cf-c877-b43d-d9a5-d6b0e38e504a,GPU-57bbb375-a61a-6662-e9c8-447b948f0833
-    aliases: [subagent, qwen4, subagent-uncensored]
+    # 2026-12-19: `subagent` and `subagent-voice` moved to Basalt-Muse-Glimmer-1.5 (Jim's call); `qwen4` and
+    # `subagent-uncensored` stay here (the refusal direction is Qwen4's), and swap the cards back to this model.
+    aliases: [qwen4, subagent-uncensored]
     filters:
       setParams:
         "max_tokens?": 16384
         "reasoning_effort?": medium
         "experimental_speed_projection?": false
       setParamsByID:
-        "subagent-voice":
-          reasoning_effort: none
         # 2026-12-12: the same model with the refusal direction on (see the note above).
         "subagent-uncensored":
           experimental_speed_projection: true
+
+  Basalt-Muse-Glimmer-1.5:
+    # THE SUBAGENT since 2026-12-19 (Jim's call): Meta's Muse Glimmer 1.5 30B (dense, Apache-2.0; text, images,
+    # video), Meta's NVFP4 release + DFlash 2 drafter (meta-models/Muse-Glimmer-1.5-30B-NVFP4@10be8b0 and
+    # -NVFP4-assistant@29586ef, SHA-256 checked), converted with the branch's tools/convert/convert.py --checkpoint
+    # --drafter and --verify'd byte-identical: /mnt/data/models/Muse-Glimmer-1.5-Basalt/Muse-Glimmer-1.5-30B-NVFP4.basalt
+    # (17.98 GiB). Runs on Basalt's DRAFT branch release/muse-glimmer (PR #3307, for 0.10.0), commit 668c46bf4,
+    # built in ~/lab/basalt-glimmer with -DBASALT_MODELS=museglimmer (BASALT_DIR below); move to ~/lab/basalt-next
+    # once 0.10.0 is released. 5070 Ti + MSI 5060 Ti, gpu-mode split (main card first; peer doesn't apply to a
+    # dense model, and split runs on sm_120 cards only, so not the 3090). Engine config:
+    # basalt/basalt-muse-glimmer-1.5.json: --kv int8, 524,288 context, 2 slots, DFlash 2 (--spec 16), Meta's sampling
+    # 1.0 / 0.95 / top-k 64, images and video (--vision dynamic).
+    # REASONING: Glimmer's levels are low / medium / high / xhigh (template strengths 8 / 32 / 256 / 512; Meta's
+    # default xhigh, and it recommends high or xhigh for coding and agents). Basalt reads none and minimal as low and
+    # max as xhigh; there is no thinking-off. The default here stays medium (Jim's call, 2026-12-19), as for Qwen4;
+    # a request can ask for more. subagent-voice's none therefore runs at low.
+    # Measured 2026-12-19 (bench/llm_bench.py x3, parallel_bench.py, deepctx.py;
+    # bench/results/*-basalt-muse-glimmer-1.5-*2026-12-19*). Essay decode / 30K read / decode after / 1 user / 2 users:
+    #   262K int8          62-68 / 4,014 / 127-155 / 66 / 130
+    #   500K int8 (this)   62-65 / 3,892 / 107-152 / 59 / 125;  reads 102K / 185K / 435K: 2,492 / 1,766 / 940 tok/s,
+    #                      decode there 55 / 44 / 36 (5070 Ti layers 0-27, MSI 28-51)
+    #   500K fp16          59-65 / 3,454 / 107-125 / 61 / 118;  reads 2,125 / 1,475 / 767, decode at 435K 30
+    #                      (fp16 cells push layers 23-51 onto the slower 5060 Ti; quality per Basalt: KLD 0.0083 vs
+    #                      int8 0.0098, top-1 94.3% vs 94.5%, so int8)
+    # Against Qwen4-35B-A3B MXFP8 on the same cards (230-234 / ~9-10K / 251-289 / 245 / 321) it is ~3.5x slower a
+    # token (dense 30B against 3B active), for much stronger agentic and coding scores (Meta: DeepSWE 74.1 vs 63.0)
+    # and about a third of the output tokens per task. Its drafter takes 7% of an essay's drafts, ~25% of a
+    # summary's, and (Basalt on a 5090) 97% of structured output.
+    checkEndpoint: /health
+    proxy: http://127.0.0.1:${PORT}
+    useModelName: muse-glimmer-1.5
+    env:
+      - FREE_MODELS_NO_ENGINE_WAIT=1
+      - BASALT_DIR=/home/jim/lab/basalt-glimmer
+    cmd: >-
+      /home/jim/llama-swap/strata/free-models.sh Basalt-Q4KXL,Basalt-Qwen4-35B-MXFP8,curator-grooming,curator-harvesting,gemma-4-31B-Q4-MTP
+      /home/jim/llama-swap/basalt/run-basalt.sh ${PORT} /home/jim/llama-swap/basalt/basalt-muse-glimmer-1.5.json
+      GPU-d64df8cf-c877-b43d-d9a5-d6b0e38e504a,GPU-57bbb375-a61a-6662-e9c8-447b948f0833
+    aliases: [subagent, muse-glimmer]
+    filters:
+      setParams:
+        "max_tokens?": 16384
+        "reasoning_effort?": medium
+      setParamsByID:
+        # Home Assistant's voice alias (moved with `subagent`): Glimmer has no thinking-off; Basalt runs none as low.
+        "subagent-voice":
+          reasoning_effort: none
 
   # Basalt-Qwen4-35B (Qwen4-35B-A3B, Basalt's NVFP4 pack on 5070 Ti + MSI) removed 2026-12-12 with the pack,
   # Jim's call: the MXFP8 entry above replaced it (KLD 0.039 vs 0.071; ~10-25% slower). Its alias qwen4
@@ -1160,6 +1209,7 @@ groups:
     members:
       - Basalt-Q4KXL
       - Basalt-Qwen4-35B-MXFP8
+      - Basalt-Muse-Glimmer-1.5
       # maya-glm was here 2026-11-06 (persistent); it moved to "beside-basalt" the same day
       # so it can be unloaded.
   "deepseek-max":

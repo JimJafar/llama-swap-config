@@ -6,7 +6,7 @@
       "gpu": "0,1",
       "gpu-mode": "split",
       "kv": "int8",
-      "max-context": 262144,
+      "max-context": 524288,
       "max-running": 2,
       "model": "/mnt/data/models/Muse-Glimmer-1.5-Basalt/Muse-Glimmer-1.5-30B-NVFP4.basalt",
       "vision": "dynamic",

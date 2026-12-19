@@ -1,0 +1,4 @@
+{"model": "muse-glimmer-1.5", "label": "glimmer-500k-int8", "date": "2026-12-19 12:37", "users": 1, "total_tokens": 1024, "wall_s": 17.4, "aggregate_tps": 58.8, "per_request_decode_tps": [59.0]}
+{"model": "muse-glimmer-1.5", "label": "glimmer-500k-int8", "date": "2026-12-19 12:38", "users": 2, "total_tokens": 2048, "wall_s": 16.3, "aggregate_tps": 125.4, "per_request_decode_tps": [70.4, 63.5]}
+{"model": "muse-glimmer-1.5", "label": "glimmer-500k-fp16", "date": "2026-12-19 12:53", "users": 1, "total_tokens": 1024, "wall_s": 16.8, "aggregate_tps": 61.1, "per_request_decode_tps": [61.3]}
+{"model": "muse-glimmer-1.5", "label": "glimmer-500k-fp16", "date": "2026-12-19 12:53", "users": 2, "total_tokens": 2048, "wall_s": 17.4, "aggregate_tps": 117.6, "per_request_decode_tps": [62.3, 59.9]}
