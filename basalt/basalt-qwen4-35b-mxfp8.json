@@ -14,7 +14,8 @@
       "model": "/mnt/data/models/Qwen4-35B-A3B-Basalt/Qwen4-35B-A3B-MXFP8.basalt",
       "vision": "dynamic",
       "control-vector-scaled": "/mnt/data/models/refusal-directions/Qwen4-35B-A3B-refusal-direction.gguf:1.5",
-      "cvec-mode": "project"
+      "cvec-mode": "project",
+      "fit-max-tokens": true
     }
   ],
   "server": {
