@@ -446,7 +446,7 @@ models:
     # built in ~/lab/basalt-glimmer with -DBASALT_MODELS=museglimmer (BASALT_DIR below); move to ~/lab/basalt-next
     # once 0.10.0 is released. 5070 Ti + MSI 5060 Ti, gpu-mode split (main card first; peer doesn't apply to a
     # dense model, and split runs on sm_120 cards only, so not the 3090). Engine config:
-    # basalt/basalt-muse-glimmer-1.5.json: --kv int8, 524,288 context, 2 slots, DFlash 2 (--spec 16), Meta's sampling
+    # basalt/basalt-muse-glimmer-1.5.json: --kv int8, 524,288 context, 4 slots (Jim, 2026-12-19; 2 before), DFlash 2 (--spec 16), Meta's sampling
     # 1.0 / 0.95 / top-k 64, images and video (--vision dynamic).
     # REASONING: Glimmer's levels are low / medium / high / xhigh (template strengths 8 / 32 / 256 / 512; Meta's
     # default xhigh, and it recommends high or xhigh for coding and agents). Basalt reads none and minimal as low and
@@ -460,6 +460,8 @@ models:
     #   500K fp16          59-65 / 3,454 / 107-125 / 61 / 118;  reads 2,125 / 1,475 / 767, decode at 435K 30
     #                      (fp16 cells push layers 23-51 onto the slower 5060 Ti; quality per Basalt: KLD 0.0083 vs
     #                      int8 0.0098, top-1 94.3% vs 94.5%, so int8)
+    # 4 slots (parallel_bench.py through llama-swap, `subagent`, medium): 1 / 2 / 3 / 4 users 58 / 120 / 149 / 204 tok/s
+    # in all, each request 52-69; the KV pool (10.3 GiB) holds 877,385 positions shared by the running requests.
     # Against Qwen4-35B-A3B MXFP8 on the same cards (230-234 / ~9-10K / 251-289 / 245 / 321) it is ~3.5x slower a
     # token (dense 30B against 3B active), for much stronger agentic and coding scores (Meta: DeepSWE 74.1 vs 63.0)
     # and about a third of the output tokens per task. Its drafter takes 7% of an essay's drafts, ~25% of a

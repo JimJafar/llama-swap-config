@@ -2,3 +2,7 @@
 {"model": "muse-glimmer-1.5", "label": "glimmer-500k-int8", "date": "2026-12-19 12:38", "users": 2, "total_tokens": 2048, "wall_s": 16.3, "aggregate_tps": 125.4, "per_request_decode_tps": [70.4, 63.5]}
 {"model": "muse-glimmer-1.5", "label": "glimmer-500k-fp16", "date": "2026-12-19 12:53", "users": 1, "total_tokens": 1024, "wall_s": 16.8, "aggregate_tps": 61.1, "per_request_decode_tps": [61.3]}
 {"model": "muse-glimmer-1.5", "label": "glimmer-500k-fp16", "date": "2026-12-19 12:53", "users": 2, "total_tokens": 2048, "wall_s": 17.4, "aggregate_tps": 117.6, "per_request_decode_tps": [62.3, 59.9]}
+{"model": "subagent", "label": "glimmer-500k-int8-4slots", "date": "2026-12-19 13:21", "users": 1, "total_tokens": 1024, "wall_s": 17.7, "aggregate_tps": 57.9, "per_request_decode_tps": [58.2]}
+{"model": "subagent", "label": "glimmer-500k-int8-4slots", "date": "2026-12-19 13:21", "users": 2, "total_tokens": 2048, "wall_s": 17.0, "aggregate_tps": 120.2, "per_request_decode_tps": [69.1, 61.3]}
+{"model": "subagent", "label": "glimmer-500k-int8-4slots", "date": "2026-12-19 13:21", "users": 3, "total_tokens": 3072, "wall_s": 20.6, "aggregate_tps": 149.3, "per_request_decode_tps": [52.8, 52.8, 50.5]}
+{"model": "subagent", "label": "glimmer-500k-int8-4slots", "date": "2026-12-19 13:22", "users": 4, "total_tokens": 4096, "wall_s": 20.0, "aggregate_tps": 204.4, "per_request_decode_tps": [52.4, 52.2, 52.5, 52.0]}
