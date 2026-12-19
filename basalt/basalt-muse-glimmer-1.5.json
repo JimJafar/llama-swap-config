@@ -1,0 +1,28 @@
+{
+  "engine": {},
+  "models": [
+    {
+      "alias": "muse-glimmer-1.5",
+      "gpu": "0,1",
+      "gpu-mode": "split",
+      "kv": "int8",
+      "max-context": 262144,
+      "max-running": 2,
+      "model": "/mnt/data/models/Muse-Glimmer-1.5-Basalt/Muse-Glimmer-1.5-30B-NVFP4.basalt",
+      "vision": "dynamic",
+      "temperature": 1.0,
+      "top-p": 0.95,
+      "top-k": 64
+    }
+  ],
+  "server": {
+    "allowed-host": [
+      ".akita-betelgeuse.ts.net",
+      "marvin"
+    ],
+    "host": "127.0.0.1",
+    "port": 8080,
+    "health-loading": 503
+  },
+  "version": 2
+}

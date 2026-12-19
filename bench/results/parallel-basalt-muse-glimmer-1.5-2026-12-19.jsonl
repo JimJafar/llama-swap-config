@@ -1,0 +1,2 @@
+{"model": "muse-glimmer-1.5", "label": "glimmer-2card", "date": "2026-12-19 12:25", "users": 1, "total_tokens": 1024, "wall_s": 15.6, "aggregate_tps": 65.7, "per_request_decode_tps": [66.0]}
+{"model": "muse-glimmer-1.5", "label": "glimmer-2card", "date": "2026-12-19 12:25", "users": 2, "total_tokens": 2048, "wall_s": 15.7, "aggregate_tps": 130.3, "per_request_decode_tps": [66.1, 66.4]}
