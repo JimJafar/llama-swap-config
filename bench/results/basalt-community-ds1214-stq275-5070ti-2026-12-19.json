@@ -1,0 +1,38 @@
+{
+  "submitter": "marvin",
+  "date": "2026-12-19",
+  "commit": "314e7dc0f0",
+  "engine_version": "0.9.0",
+  "preset": "community-1",
+  "model": "DeepSeek-V4.1-Flash",
+  "gpus": [
+    {
+      "name": "RTX 5070 Ti",
+      "vram_gib": 16,
+      "power_w": 260,
+      "pcie": "4.0 x16",
+      "h2d_gbps": 9.0,
+      "sm_mhz": 2857,
+      "mem_mhz": 13801
+    }
+  ],
+  "ram_gib": 252,
+  "cpu": "AMD EPYC 7443, 24 cores",
+  "ram_gbps": 141.1,
+  "os": "Linux",
+  "quant": "STQ_P1_N48",
+  "kv": "fp8+fp4",
+  "prefill_16k_tps": 1040.3,
+  "prefill_64k_tps": 1255.0,
+  "decode_tps": 33.8,
+  "decode_conv_tps": 28.8,
+  "decode_struct_tps": 36.2,
+  "decode_prose_tps": 27.3,
+  "accept_conv_pct": 80.1,
+  "accept_struct_pct": 99.1,
+  "accept_prose_pct": 76.9,
+  "draft_len_conv": 1.3,
+  "draft_len_struct": 5.1,
+  "draft_len_prose": 0.6,
+  "engine_args": "--gpu 0 --max-context 61709 --kv fp8"
+}

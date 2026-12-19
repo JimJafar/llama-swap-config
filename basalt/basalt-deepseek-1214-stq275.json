@@ -1,0 +1,27 @@
+{
+  "engine": {
+    "expert-cache": "auto"
+  },
+  "models": [
+    {
+      "alias": "deepseek-v4.1-flash-1214",
+      "gpu": "0,1,2,3",
+      "gpu-mode": "peer",
+      "kv": "fp8",
+      "max-context": 786432,
+      "max-running": 1,
+      "model": "/mnt/data/models/DeepSeek-V4.1-Flash-1214-STQ-Basalt/DeepSeek-V4.1-Flash-1214-STQ-2.750bpw.basalt",
+      "vision": "dynamic"
+    }
+  ],
+  "server": {
+    "allowed-host": [
+      ".akita-betelgeuse.ts.net",
+      "marvin"
+    ],
+    "host": "127.0.0.1",
+    "port": 8080,
+    "health-loading": 503
+  },
+  "version": 2
+}
