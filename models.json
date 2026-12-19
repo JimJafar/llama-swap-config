@@ -29,7 +29,7 @@
           }
         },
         {
-          "id": "subagent",
+          "id": "qwen4",
           "input": [
             "text",
             "image"
@@ -66,6 +66,52 @@
             "low": "low",
             "medium": "medium",
             "high": null,
+            "xhigh": "xhigh",
+            "max": null
+          },
+          "compat": {
+            "supportsDeveloperRole": false,
+            "thinkingFormat": "openai"
+          }
+        },
+        {
+          "id": "subagent",
+          "input": [
+            "text",
+            "image"
+          ],
+          "contextWindow": 524288,
+          "maxTokens": 498073,
+          "reasoning": true,
+          "thinkingLevelMap": {
+            "off": null,
+            "minimal": null,
+            "low": "low",
+            "medium": "medium",
+            "high": "high",
+            "xhigh": "xhigh",
+            "max": null
+          },
+          "compat": {
+            "supportsDeveloperRole": false,
+            "thinkingFormat": "openai"
+          }
+        },
+        {
+          "id": "Basalt-Muse-Glimmer-1.5",
+          "input": [
+            "text",
+            "image"
+          ],
+          "contextWindow": 524288,
+          "maxTokens": 498073,
+          "reasoning": true,
+          "thinkingLevelMap": {
+            "off": null,
+            "minimal": null,
+            "low": "low",
+            "medium": "medium",
+            "high": "high",
             "xhigh": "xhigh",
             "max": null
           },

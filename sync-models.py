@@ -96,7 +96,7 @@ CODEX_EFFORTS = ("minimal", "low", "medium", "high", "xhigh", "max", "ultra")
 # the id or the config key (an alias such as deepseek-max-uncensored names no engine). Maya's
 # GLM-5.3-Flash and DeepSeek-V4.1-Flash read pictures ("images": true / the vision tower in their
 # Maya configs; added 2026-12-14, pi and Codex had them as text-only).
-CODEX_IMAGE_INPUT_MARKERS = ("vision", "inkling", "hy4", "deepseek", "glm")
+CODEX_IMAGE_INPUT_MARKERS = ("vision", "inkling", "hy4", "deepseek", "glm", "glimmer")  # glimmer: 2026-12-19
 
 
 def takes_images(model_id: str, key: str) -> bool:
@@ -136,6 +136,8 @@ BASALT_CONFIGS: dict[str, Path] = {
     "Basalt-Q4KXL": Path(__file__).resolve().parent / "basalt" / "basalt-q4kxl.json",
     # 2026-12-12: the MXFP8 entry (the subagent) replaced Basalt-Qwen4-35B (NVFP4, removed).
     "Basalt-Qwen4-35B-MXFP8": Path(__file__).resolve().parent / "basalt" / "basalt-qwen4-35b-mxfp8.json",
+    # 2026-12-19: Muse Glimmer 1.5 (the subagent since then).
+    "Basalt-Muse-Glimmer-1.5": Path(__file__).resolve().parent / "basalt" / "basalt-muse-glimmer-1.5.json",
 }
 
 
@@ -340,6 +342,28 @@ THINKING_WIRING = [
     # xhigh (its default), and maps `high` to xhigh (raise_exception on anything else).
     # Checked live: Strata passes `xhigh` through. So pi shows off/low/medium/xhigh;
     # minimal and high are hidden -- they were only aliases for low and xhigh.
+    # Muse Glimmer 1.5 on Basalt (2026-12-19, `subagent`): BEFORE the Basalt spec, which would match its
+    # config key. Glimmer's template knows only low / medium / high / xhigh (it raises on anything else)
+    # and has no thinking-off; Basalt takes the OpenAI `reasoning_effort` field and reads none/minimal
+    # as low and max as xhigh. So pi shows low..xhigh and hides off, minimal and max. Default medium
+    # (Jim's call; Meta recommends high or xhigh for coding and agents).
+    {
+        "marker": "glimmer",
+        "label": "Muse Glimmer (Basalt)",
+        "defaultLevel": "medium",
+        "fields": {
+            "reasoning": True,
+            "thinkingLevelMap": {
+                "off": None, "minimal": None, "low": "low",
+                "medium": "medium", "high": "high",
+                "xhigh": "xhigh", "max": None,
+            },
+            "compat": {
+                "supportsDeveloperRole": False,
+                "thinkingFormat": "openai",
+            },
+        },
+    },
     {
         # 2026-11-01: Basalt (a Strata fork, Basalt-QFN = `subagent`) takes the same levels
         # (serve/frontend.py: none/low/medium/high->xhigh/xhigh) and the same OpenAI field.
