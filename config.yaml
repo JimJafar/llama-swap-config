@@ -406,11 +406,18 @@ models:
     # either column alone 12-33/40); 0/20 harmless refused either way; no loops or empty answers.
     # So the third card buys nothing measurable; MXFP8 costs ~15% decode and ~25% prompt read
     # against NVFP4 on the same engine, for roughly half the quantization error.
+    # 2026-12-19 (Jim's call): runs on Basalt v0.9.0 in ~/lab/basalt-next (BASALT_DIR below; built from 314e7dc0f
+    # with -DBASALT_MODELS="deepseek41;qwen4exp" -DPEER_AMPERE=ON); the other Basalt entries stay on ~/lab/basalt 0.7.3.
+    # Measured the same way (bench/results/*-basalt-qwen4-mxfp8-2026-12-19*), two runs each:
+    #   0.7.3, these 2 cards          212-220 / 9,110-10,368 / 278-282 / 232 / 330
+    #   v0.9.0, these 2 cards (this)  230-234 / 9,015-10,291 / 251-289 / 245 / 321
+    #   v0.9.0 + the 3090 as a peer   204-211 / 8,985-10,241 / 232-245 / 223 / 313 (all experts in VRAM, yet slower)
     checkEndpoint: /health
     proxy: http://127.0.0.1:${PORT}
     useModelName: qwen4-35b-a3b
     env:
       - FREE_MODELS_NO_ENGINE_WAIT=1
+      - BASALT_DIR=/home/jim/lab/basalt-next
     cmd: >-
       /home/jim/llama-swap/strata/free-models.sh Basalt-Q4KXL,curator-grooming,curator-harvesting,gemma-4-31B-Q4-MTP
       /home/jim/llama-swap/basalt/run-basalt.sh ${PORT} /home/jim/llama-swap/basalt/basalt-qwen4-35b-mxfp8.json
