@@ -1,0 +1,6 @@
+{"model": "qwen4-35b-a3b", "label": "old-2card", "date": "2026-12-19 07:20", "users": 1, "total_tokens": 1024, "wall_s": 4.4, "aggregate_tps": 231.8, "per_request_decode_tps": [235.5]}
+{"model": "qwen4-35b-a3b", "label": "old-2card", "date": "2026-12-19 07:20", "users": 2, "total_tokens": 2048, "wall_s": 6.2, "aggregate_tps": 330.5, "per_request_decode_tps": [171.8, 170.1]}
+{"model": "qwen4-35b-a3b", "label": "new-2card", "date": "2026-12-19 07:22", "users": 1, "total_tokens": 1024, "wall_s": 4.2, "aggregate_tps": 244.9, "per_request_decode_tps": [249.7]}
+{"model": "qwen4-35b-a3b", "label": "new-2card", "date": "2026-12-19 07:22", "users": 2, "total_tokens": 2048, "wall_s": 6.4, "aggregate_tps": 321.2, "per_request_decode_tps": [164.9, 158.8]}
+{"model": "qwen4-35b-a3b", "label": "new-3090", "date": "2026-12-19 07:24", "users": 1, "total_tokens": 1024, "wall_s": 4.6, "aggregate_tps": 223.4, "per_request_decode_tps": [228.5]}
+{"model": "qwen4-35b-a3b", "label": "new-3090", "date": "2026-12-19 07:24", "users": 2, "total_tokens": 2048, "wall_s": 6.5, "aggregate_tps": 313.2, "per_request_decode_tps": [160.1, 157.9]}
