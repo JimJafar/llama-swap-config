@@ -410,6 +410,8 @@ models:
     # against NVFP4 on the same engine, for roughly half the quantization error.
     # 2026-12-19 (Jim's call): runs on Basalt v0.9.0 in ~/lab/basalt-next (BASALT_DIR below; built from 314e7dc0f
     # with -DBASALT_MODELS="deepseek41;qwen4exp" -DPEER_AMPERE=ON); the other Basalt entries stay on ~/lab/basalt 0.7.3.
+    # 2026-12-20: ~/lab/basalt-next rebuilt at v0.10.0 (a4cfc94f7) with -DBASALT_MODELS="qwen4exp;museglimmer;mistral5"
+    # -DPEER_AMPERE=ON; this entry and Basalt-Muse-Glimmer-1.5 share it.
     # Measured the same way (bench/results/*-basalt-qwen4-mxfp8-2026-12-19*), two runs each:
     #   0.7.3, these 2 cards          212-220 / 9,110-10,368 / 278-282 / 232 / 330
     #   v0.9.0, these 2 cards (this)  230-234 / 9,015-10,291 / 251-289 / 245 / 321
@@ -442,9 +444,13 @@ models:
     # video), Meta's NVFP4 release + DFlash 2 drafter (meta-models/Muse-Glimmer-1.5-30B-NVFP4@10be8b0 and
     # -NVFP4-assistant@29586ef, SHA-256 checked), converted with the branch's tools/convert/convert.py --checkpoint
     # --drafter and --verify'd byte-identical: /mnt/data/models/Muse-Glimmer-1.5-Basalt/Muse-Glimmer-1.5-30B-NVFP4.basalt
-    # (17.98 GiB). Runs on Basalt's DRAFT branch release/muse-glimmer (PR #3307, for 0.10.0), commit 668c46bf4,
-    # built in ~/lab/basalt-glimmer with -DBASALT_MODELS=museglimmer (BASALT_DIR below); move to ~/lab/basalt-next
-    # once 0.10.0 is released. 5070 Ti + MSI 5060 Ti, gpu-mode split (main card first; peer doesn't apply to a
+    # (17.98 GiB). Ran on Basalt's draft branch release/muse-glimmer (PR #3307, 668c46bf4, ~/lab/basalt-glimmer,
+    # deleted) until 2026-12-20; since then Basalt 0.10.0 in ~/lab/basalt-next (BASALT_DIR below), whose
+    # convert.py --verify passed the same pack (2,931 release tensors byte-identical).
+    # 0.10.0 vs the draft build (both 500K int8, 4 slots): essay decode 56-58 vs 62-65 (it proposes ~15,000 drafts an
+    # essay and keeps ~1,050, against ~12,900 and ~1,180: more wasted drafting on prose; xhigh the same, 52-55), 30K read
+    # 3,812 vs 3,892, decode after 108-122 vs 107-152, 1 / 2 / 3 / 4 users 61 / 126 / 153 / 201 vs 58 / 120 / 149 / 204
+    # (bench/results/*-basalt-muse-glimmer-1.5-0.10.0-2026-12-20*). 5070 Ti + MSI 5060 Ti, gpu-mode split (main card first; peer doesn't apply to a
     # dense model, and split runs on sm_120 cards only, so not the 3090). Engine config:
     # basalt/basalt-muse-glimmer-1.5.json: --kv int8, 524,288 context, 4 slots (Jim, 2026-12-19; 2 before), DFlash 2 (--spec 16), Meta's sampling
     # 1.0 / 0.95 / top-k 64, images and video (--vision dynamic).
@@ -471,7 +477,7 @@ models:
     useModelName: muse-glimmer-1.5
     env:
       - FREE_MODELS_NO_ENGINE_WAIT=1
-      - BASALT_DIR=/home/jim/lab/basalt-glimmer
+      - BASALT_DIR=/home/jim/lab/basalt-next
     cmd: >-
       /home/jim/llama-swap/strata/free-models.sh Basalt-Q4KXL,Basalt-Qwen4-35B-MXFP8,curator-grooming,curator-harvesting,gemma-4-31B-Q4-MTP
       /home/jim/llama-swap/basalt/run-basalt.sh ${PORT} /home/jim/llama-swap/basalt/basalt-muse-glimmer-1.5.json

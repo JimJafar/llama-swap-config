@@ -1,0 +1,4 @@
+{"model": "subagent", "label": "glimmer-0.10.0", "date": "2026-12-20 11:06", "users": 1, "total_tokens": 1024, "wall_s": 16.7, "aggregate_tps": 61.4, "per_request_decode_tps": [61.7]}
+{"model": "subagent", "label": "glimmer-0.10.0", "date": "2026-12-20 11:06", "users": 2, "total_tokens": 2048, "wall_s": 16.2, "aggregate_tps": 126.3, "per_request_decode_tps": [67.8, 63.6]}
+{"model": "subagent", "label": "glimmer-0.10.0", "date": "2026-12-20 11:06", "users": 3, "total_tokens": 3072, "wall_s": 20.0, "aggregate_tps": 153.4, "per_request_decode_tps": [57.1, 57.0, 51.7]}
+{"model": "subagent", "label": "glimmer-0.10.0", "date": "2026-12-20 11:07", "users": 4, "total_tokens": 4096, "wall_s": 20.4, "aggregate_tps": 201.1, "per_request_decode_tps": [54.0, 52.9, 51.1, 51.1]}
