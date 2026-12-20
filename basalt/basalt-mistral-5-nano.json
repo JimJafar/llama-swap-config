@@ -1,0 +1,25 @@
+{
+  "engine": {},
+  "server": {
+    "allowed-host": [
+      ".akita-betelgeuse.ts.net",
+      "marvin"
+    ],
+    "host": "127.0.0.1",
+    "port": 8080,
+    "health-loading": 503
+  },
+  "version": 2,
+  "models": [
+    {
+      "alias": "mistral-5-nano",
+      "gpu": "0",
+      "kv": "int8",
+      "max-context": 262144,
+      "max-running": 2,
+      "fit-max-tokens": true,
+      "model": "/mnt/data/models/Mistral-5-Nano-Basalt/Mistral-5-Nano-Preview-MXFP4.basalt",
+      "vision": "dynamic"
+    }
+  ]
+}

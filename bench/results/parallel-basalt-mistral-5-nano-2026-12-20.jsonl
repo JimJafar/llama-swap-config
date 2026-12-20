@@ -1,0 +1,4 @@
+{"model": "mistral-5-nano", "label": "nano-zotac", "date": "2026-12-20 11:48", "users": 1, "total_tokens": 1024, "wall_s": 11.5, "aggregate_tps": 88.8, "per_request_decode_tps": [90.5]}
+{"model": "mistral-5-nano", "label": "nano-zotac", "date": "2026-12-20 11:49", "users": 2, "total_tokens": 2048, "wall_s": 15.6, "aggregate_tps": 131.4, "per_request_decode_tps": [69.8, 66.9]}
+{"model": "mistral-5-nano", "label": "nano-5070-zotac", "date": "2026-12-20 11:52", "users": 1, "total_tokens": 1024, "wall_s": 6.0, "aggregate_tps": 169.8, "per_request_decode_tps": [173.1]}
+{"model": "mistral-5-nano", "label": "nano-5070-zotac", "date": "2026-12-20 11:52", "users": 2, "total_tokens": 2048, "wall_s": 8.1, "aggregate_tps": 251.5, "per_request_decode_tps": [131.9, 127.6]}
