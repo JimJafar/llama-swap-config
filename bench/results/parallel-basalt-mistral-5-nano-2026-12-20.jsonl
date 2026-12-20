@@ -6,3 +6,5 @@
 {"model": "mistral-5-nano", "label": "nano-5070", "date": "2026-12-20 12:08", "users": 2, "total_tokens": 2048, "wall_s": 10.7, "aggregate_tps": 191.1, "per_request_decode_tps": [99.9, 97.6]}
 {"model": "mistral-5-nano", "label": "nano-5060x2", "date": "2026-12-20 12:11", "users": 1, "total_tokens": 1024, "wall_s": 9.8, "aggregate_tps": 104.8, "per_request_decode_tps": [106.4]}
 {"model": "mistral-5-nano", "label": "nano-5060x2", "date": "2026-12-20 12:11", "users": 2, "total_tokens": 2048, "wall_s": 12.8, "aggregate_tps": 159.9, "per_request_decode_tps": [85.9, 80.9]}
+{"model": "mistral-5-nano", "label": "nano-beside-deepseek", "date": "2026-12-20 14:06", "users": 1, "total_tokens": 1024, "wall_s": 6.2, "aggregate_tps": 165.2, "per_request_decode_tps": [168.3]}
+{"model": "mistral-5-nano", "label": "nano-beside-deepseek", "date": "2026-12-20 14:06", "users": 2, "total_tokens": 2048, "wall_s": 8.4, "aggregate_tps": 244.7, "per_request_decode_tps": [124.6, 126.2]}
