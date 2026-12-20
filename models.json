@@ -75,7 +75,7 @@
           }
         },
         {
-          "id": "subagent",
+          "id": "muse-glimmer",
           "input": [
             "text",
             "image"
@@ -114,6 +114,52 @@
             "high": "high",
             "xhigh": "xhigh",
             "max": null
+          },
+          "compat": {
+            "supportsDeveloperRole": false,
+            "thinkingFormat": "openai"
+          }
+        },
+        {
+          "id": "subagent",
+          "input": [
+            "text",
+            "image"
+          ],
+          "contextWindow": 262144,
+          "maxTokens": 249036,
+          "reasoning": true,
+          "thinkingLevelMap": {
+            "off": null,
+            "minimal": null,
+            "low": "low",
+            "medium": null,
+            "high": "high",
+            "xhigh": null,
+            "max": "max"
+          },
+          "compat": {
+            "supportsDeveloperRole": false,
+            "thinkingFormat": "openai"
+          }
+        },
+        {
+          "id": "Basalt-Mistral-5-Nano",
+          "input": [
+            "text",
+            "image"
+          ],
+          "contextWindow": 262144,
+          "maxTokens": 249036,
+          "reasoning": true,
+          "thinkingLevelMap": {
+            "off": null,
+            "minimal": null,
+            "low": "low",
+            "medium": null,
+            "high": "high",
+            "xhigh": null,
+            "max": "max"
           },
           "compat": {
             "supportsDeveloperRole": false,

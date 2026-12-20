@@ -13,13 +13,14 @@
   "models": [
     {
       "alias": "mistral-5-nano",
-      "gpu": "0",
+      "gpu": "0,1",
       "kv": "int8",
       "max-context": 262144,
-      "max-running": 2,
+      "max-running": 4,
       "fit-max-tokens": true,
       "model": "/mnt/data/models/Mistral-5-Nano-Basalt/Mistral-5-Nano-Preview-MXFP4.basalt",
-      "vision": "dynamic"
+      "vision": "dynamic",
+      "gpu-mode": "peer"
     }
   ]
 }

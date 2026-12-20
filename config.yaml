@@ -93,9 +93,13 @@ hooks:
       # Basalt-Q4KXL (Flash-Next) on demand.
       # 2026-12-19: Basalt-Muse-Glimmer-1.5 (`subagent`, Muse Glimmer 1.5 30B NVFP4 on Basalt's draft
       # release/muse-glimmer branch, Jim's call); Basalt-Qwen4-35B-MXFP8 on demand (`qwen4`, `subagent-uncensored`).
-      - Basalt-Muse-Glimmer-1.5
       # 2026-11-06: and maya-glm, GLM on the 3090 + ZOTAC beside it (the default pair again).
-      - maya-glm
+      # 2026-12-20: the two lines below are the active card layout's models, rewritten by
+      # switch-profile.sh (layout-subagent.py) when Jim picks a layout in the profile switcher.
+      # layout: preload >>>
+      - Basalt-Mistral-5-Nano
+      - maya-deepseek
+      # <<< layout: preload
       # 2026-10-30: the dictation and voice-assistant models (whisper-npu-asr, s1-mini,
       # Qwen3.5-4B, chatterbox-turbo) are no longer preloaded, and are hidden: Jim moved
       # to a commercial product. Their entries are kept and load on demand by name
@@ -357,7 +361,7 @@ models:
     env:
       - FREE_MODELS_NO_ENGINE_WAIT=1
     cmd: >-
-      /home/jim/llama-swap/strata/free-models.sh Basalt-Qwen4-35B-MXFP8,Basalt-Muse-Glimmer-1.5,curator-grooming,curator-harvesting,gemma-4-31B-Q4-MTP
+      /home/jim/llama-swap/strata/free-models.sh Basalt-Qwen4-35B-MXFP8,Basalt-Muse-Glimmer-1.5,Basalt-Mistral-5-Nano,curator-grooming,curator-harvesting,gemma-4-31B-Q4-MTP
       /home/jim/llama-swap/basalt/run-basalt.sh ${PORT} /home/jim/llama-swap/basalt/basalt-q4kxl.json
       GPU-d64df8cf-c877-b43d-d9a5-d6b0e38e504a,GPU-57bbb375-a61a-6662-e9c8-447b948f0833
     # `subagent` (the factory builder role, the librarian curator) moved here from Strata;
@@ -423,7 +427,7 @@ models:
       - FREE_MODELS_NO_ENGINE_WAIT=1
       - BASALT_DIR=/home/jim/lab/basalt-next
     cmd: >-
-      /home/jim/llama-swap/strata/free-models.sh Basalt-Q4KXL,Basalt-Muse-Glimmer-1.5,curator-grooming,curator-harvesting,gemma-4-31B-Q4-MTP
+      /home/jim/llama-swap/strata/free-models.sh Basalt-Q4KXL,Basalt-Muse-Glimmer-1.5,Basalt-Mistral-5-Nano,curator-grooming,curator-harvesting,gemma-4-31B-Q4-MTP
       /home/jim/llama-swap/basalt/run-basalt.sh ${PORT} /home/jim/llama-swap/basalt/basalt-qwen4-35b-mxfp8.json
       GPU-d64df8cf-c877-b43d-d9a5-d6b0e38e504a,GPU-57bbb375-a61a-6662-e9c8-447b948f0833
     # 2026-12-19: `subagent` and `subagent-voice` moved to Basalt-Muse-Glimmer-1.5 (Jim's call); `qwen4` and
@@ -478,19 +482,62 @@ models:
     env:
       - FREE_MODELS_NO_ENGINE_WAIT=1
       - BASALT_DIR=/home/jim/lab/basalt-next
+      - LS_MODEL=Basalt-Muse-Glimmer-1.5
     cmd: >-
-      /home/jim/llama-swap/strata/free-models.sh Basalt-Q4KXL,Basalt-Qwen4-35B-MXFP8,curator-grooming,curator-harvesting,gemma-4-31B-Q4-MTP
+      /home/jim/llama-swap/strata/free-models.sh Basalt-Q4KXL,Basalt-Qwen4-35B-MXFP8,Basalt-Mistral-5-Nano,curator-grooming,curator-harvesting,gemma-4-31B-Q4-MTP
       /home/jim/llama-swap/basalt/run-basalt.sh ${PORT} /home/jim/llama-swap/basalt/basalt-muse-glimmer-1.5.json
       GPU-d64df8cf-c877-b43d-d9a5-d6b0e38e504a,GPU-57bbb375-a61a-6662-e9c8-447b948f0833
-    aliases: [subagent, muse-glimmer]
+    # 2026-12-20: `subagent` and `subagent-voice` belong to the active layout's subagent (this entry in the
+    # glimmer-deepseek layout, Basalt-Mistral-5-Nano in nano-deepseek); switch-profile.sh rewrites the
+    # aliases line and the marked block below. Don't edit them by hand.
+    aliases: [muse-glimmer]  # layout: subagent
     filters:
       setParams:
         "max_tokens?": 16384
         "reasoning_effort?": medium
+      # layout: subagent-voice >>>
+      # <<< layout: subagent-voice
+
+  Basalt-Mistral-5-Nano:
+    # 2026-12-20, Jim's call: `subagent` in the nano-deepseek layout (the default), beside maya-deepseek on the
+    # 3090 + ZOTAC. Mistral 5 Nano Preview (NemoChonk-Nano-95B-A7B-Preview: 95B, ~7B active, text and images;
+    # Mistral 5 Ecosystem Open-Weight License, a modified MIT), Basalt's MXFP4 pack
+    # (jesdga/Mistral-5-Nano-Basalt@3a56834, 55.15 GiB, SHA-256 checked): the routed experts are Mistral's released
+    # MXFP4 bit for bit. Basalt 0.10.0 (~/lab/basalt-next). 5070 Ti main + MSI 5060 Ti peer (248 of 512 experts a
+    # layer on the cards, ~32 GiB in RAM); split mode isn't available for it and the 3090 can't be its peer.
+    # Engine config basalt/basalt-mistral-5-nano.json: --kv int8, 262,144 context, 4 slots, MTP drafts (--spec 4).
+    # REASONING: Nano's levels are low, high (its default) and max; it always reasons (none and minimal are low,
+    # medium is high, xhigh is max). The default here is medium = high.
+    # Measured 2026-12-20 (bench/results/*mistral-5-nano*2026-12-20*), essay decode / 30K read / after / 1 / 2 users:
+    #   5070 Ti + ZOTAC peer      159-170 / 6,951-7,406 / 184-185 / 170 / 252   (104K: read 15 s, then 165)
+    #   5070 Ti alone             139-141 / 6,929-7,403 / 152-160 / 137 / 191
+    #   MSI + ZOTAC               101-108 / 3,598-3,793 / 121-125 / 105 / 160
+    #   ZOTAC alone                86-91  / 3,620-3,825 / 102-108 /  89 / 131
+    #   5070 Ti + MSI beside maya-deepseek (this layout): 161 / 6,921-7,393 / 190-201 / 165 / 245 with DeepSeek idle;
+    #   both generating at once: Nano 122, DeepSeek 43 (they share the CPU for their RAM experts); 77 GB RAM left.
+    checkEndpoint: /health
+    proxy: http://127.0.0.1:${PORT}
+    useModelName: mistral-5-nano
+    env:
+      - FREE_MODELS_NO_ENGINE_WAIT=1
+      - BASALT_DIR=/home/jim/lab/basalt-next
+      - LS_MODEL=Basalt-Mistral-5-Nano
+    cmd: >-
+      /home/jim/llama-swap/strata/free-models.sh Basalt-Q4KXL,Basalt-Qwen4-35B-MXFP8,Basalt-Muse-Glimmer-1.5,curator-grooming,curator-harvesting,gemma-4-31B-Q4-MTP
+      /home/jim/llama-swap/basalt/run-basalt.sh ${PORT} /home/jim/llama-swap/basalt/basalt-mistral-5-nano.json
+      GPU-d64df8cf-c877-b43d-d9a5-d6b0e38e504a,GPU-57bbb375-a61a-6662-e9c8-447b948f0833
+    aliases: [subagent, mistral-5-nano]  # layout: subagent
+    filters:
+      setParams:
+        "max_tokens?": 16384
+        "reasoning_effort?": medium
+      # layout: subagent-voice >>>
       setParamsByID:
-        # Home Assistant's voice alias (moved with `subagent`): Glimmer has no thinking-off; Basalt runs none as low.
+        # Home Assistant's voice alias (moves with `subagent`): reasoning_effort none, which
+        # Glimmer and Nano both run as low (neither can switch thinking off).
         "subagent-voice":
           reasoning_effort: none
+      # <<< layout: subagent-voice
 
   # Basalt-Qwen4-35B (Qwen4-35B-A3B, Basalt's NVFP4 pack on 5070 Ti + MSI) removed 2026-12-12 with the pack,
   # Jim's call: the MXFP8 entry above replaced it (KLD 0.039 vs 0.071; ~10-25% slower). Its alias qwen4
@@ -505,7 +552,7 @@ models:
     # prefill 1,012 / 1,233 / 1,237 / 1,176 tok/s at 1K / 4K / 16K / 32K; decode code 92,
     # prose 65, explain 72, 20K agent 103 (wide spread between reps: MTP + n-gram drafting).
     cmd: |
-      /home/jim/llama-swap/maya/free-comfyui.sh docker run --rm --name q38-27b --runtime nvidia --cap-add SYS_ADMIN
+      /home/jim/llama-swap/strata/free-models.sh maya-deepseek /home/jim/llama-swap/maya/free-comfyui.sh docker run --rm --name q38-27b --runtime nvidia --cap-add SYS_ADMIN
       --ipc=host
       -e CUDA_VISIBLE_DEVICES=GPU-93ab52e5-8e61-197e-880a-aa6af5a13c74,GPU-af5bd53f-a1ca-d807-1ae2-7f5ef261fe1a
       -e NCCL_P2P_DISABLE=1 -e NCCL_CUMEM_ENABLE=0
@@ -1060,6 +1107,7 @@ models:
     proxy: http://127.0.0.1:${PORT}
     useModelName: glm-5.3-flash
     cmd: >-
+      /home/jim/llama-swap/strata/free-models.sh maya-deepseek
       /home/jim/llama-swap/maya/free-comfyui.sh
       /home/jim/llama-swap/maya/run-maya.sh ${PORT} /home/jim/lab/project-maya/maya-maya-l.json --max-context 262144
       GPU-93ab52e5-8e61-197e-880a-aa6af5a13c74 GPU-af5bd53f-a1ca-d807-1ae2-7f5ef261fe1a
@@ -1098,7 +1146,14 @@ models:
     # Not loaded on this pair yet (log: maya-deepseek-1214-maya-s.log).
     proxy: http://127.0.0.1:${PORT}
     useModelName: deepseek-v4.1-flash-1214
+    # 2026-12-20: in its own persistent group "deepseek-pair" (was in "beside-basalt"), so a layout that pins it
+    # keeps it: llama-swap no longer swaps it out for maya-glm; the two free each other's cards in their cmds.
+    # Measured 2026-12-20 beside Glimmer (1214 Maya-S, 400K): essay 44-46 tok/s, 30K read ~1,230, after 40-41,
+    # 108K read in 84 s then 45; loads in 106 s (123 GB of experts copied to RAM). November's 1017 pair: 29 / 1,048 / 26.
+    env:
+      - LS_MODEL=maya-deepseek
     cmd: >-
+      /home/jim/llama-swap/strata/free-models.sh maya-glm,Q3.8-27B-Q6KM
       /home/jim/llama-swap/maya/free-comfyui.sh
       /home/jim/llama-swap/maya/run-maya.sh ${PORT} /home/jim/lab/project-maya/maya-deepseek-1214-maya-s.json --max-context 409600
       GPU-af5bd53f-a1ca-d807-1ae2-7f5ef261fe1a GPU-93ab52e5-8e61-197e-880a-aa6af5a13c74
@@ -1218,6 +1273,7 @@ groups:
       - Basalt-Q4KXL
       - Basalt-Qwen4-35B-MXFP8
       - Basalt-Muse-Glimmer-1.5
+      - Basalt-Mistral-5-Nano
       # maya-glm was here 2026-11-06 (persistent); it moved to "beside-basalt" the same day
       # so it can be unloaded.
   "deepseek-max":
@@ -1299,4 +1355,12 @@ groups:
     members:
       - maya-glm
       - Q3.8-27B-Q6KM
+      # maya-deepseek moved to "deepseek-pair" 2026-12-20.
+  "deepseek-pair":
+    # 2026-12-20: maya-deepseek (3090 + ZOTAC) alone and persistent, so the nano-deepseek and glimmer-deepseek
+    # layouts keep it while pinned. Its cmd unloads maya-glm and Q3.8-27B-Q6KM; theirs unload it.
+    swap: false
+    exclusive: false
+    persistent: true
+    members:
       - maya-deepseek

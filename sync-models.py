@@ -96,7 +96,7 @@ CODEX_EFFORTS = ("minimal", "low", "medium", "high", "xhigh", "max", "ultra")
 # the id or the config key (an alias such as deepseek-max-uncensored names no engine). Maya's
 # GLM-5.3-Flash and DeepSeek-V4.1-Flash read pictures ("images": true / the vision tower in their
 # Maya configs; added 2026-12-14, pi and Codex had them as text-only).
-CODEX_IMAGE_INPUT_MARKERS = ("vision", "inkling", "hy4", "deepseek", "glm", "glimmer")  # glimmer: 2026-12-19
+CODEX_IMAGE_INPUT_MARKERS = ("vision", "inkling", "hy4", "deepseek", "glm", "glimmer", "mistral-5")  # glimmer: 2026-12-19; mistral-5 (Nano): 2026-12-20
 
 
 def takes_images(model_id: str, key: str) -> bool:
@@ -138,6 +138,8 @@ BASALT_CONFIGS: dict[str, Path] = {
     "Basalt-Qwen4-35B-MXFP8": Path(__file__).resolve().parent / "basalt" / "basalt-qwen4-35b-mxfp8.json",
     # 2026-12-19: Muse Glimmer 1.5 (the subagent since then).
     "Basalt-Muse-Glimmer-1.5": Path(__file__).resolve().parent / "basalt" / "basalt-muse-glimmer-1.5.json",
+    # 2026-12-20: Mistral 5 Nano (`subagent` in the nano-deepseek layout).
+    "Basalt-Mistral-5-Nano": Path(__file__).resolve().parent / "basalt" / "basalt-mistral-5-nano.json",
 }
 
 
@@ -342,6 +344,27 @@ THINKING_WIRING = [
     # xhigh (its default), and maps `high` to xhigh (raise_exception on anything else).
     # Checked live: Strata passes `xhigh` through. So pi shows off/low/medium/xhigh;
     # minimal and high are hidden -- they were only aliases for low and xhigh.
+    # Mistral 5 Nano on Basalt (2026-12-20, `subagent` in the nano-deepseek layout): BEFORE the Basalt spec.
+    # Its levels are low, high (its default) and max, and it always reasons; Basalt reads none/minimal as
+    # low, medium as high and xhigh as max. So pi shows low, high and max. Default high (what llama-swap's
+    # medium becomes on Nano).
+    {
+        "marker": "mistral-5",
+        "label": "Mistral 5 (Basalt)",
+        "defaultLevel": "high",
+        "fields": {
+            "reasoning": True,
+            "thinkingLevelMap": {
+                "off": None, "minimal": None, "low": "low",
+                "medium": None, "high": "high",
+                "xhigh": None, "max": "max",
+            },
+            "compat": {
+                "supportsDeveloperRole": False,
+                "thinkingFormat": "openai",
+            },
+        },
+    },
     # Muse Glimmer 1.5 on Basalt (2026-12-19, `subagent`): BEFORE the Basalt spec, which would match its
     # config key. Glimmer's template knows only low / medium / high / xhigh (it raises on anything else)
     # and has no thinking-off; Basalt takes the OpenAI `reasoning_effort` field and reads none/minimal

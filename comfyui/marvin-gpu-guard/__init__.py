@@ -69,13 +69,14 @@ def guard(json_data):
             return json_data
         busy = running() & models_on_cards()
         # 2026-11-24: a pinned model (~/llama-swap/pin.sh) keeps its cards; the job queues as is.
+        # 2026-12-20: a layout pin ("layout:NAME MODEL...") protects every model it names.
         try:
-            pinned = open(PIN_FILE, encoding="utf-8").read().strip()
+            pinned = set(open(PIN_FILE, encoding="utf-8").read().split())
         except OSError:
-            pinned = ""
-        if pinned in busy:
-            log.warning("%s is pinned (pin.sh): not unloading it; this prompt shares its cards", pinned)
-            busy.discard(pinned)
+            pinned = set()
+        if pinned & busy:
+            log.warning("%s pinned (pin.sh): not unloading; this prompt shares their cards", ", ".join(sorted(pinned & busy)))
+            busy -= pinned
             if not busy:
                 return json_data
         if busy:
