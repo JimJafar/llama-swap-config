@@ -58,9 +58,9 @@ nano-deepseek | glimmer-deepseek)
 		for _ in $(seq 60); do curl -s -m 5 -o /dev/null "$BASE_URL/running" && break; sleep 2; done
 		(
 			cd "$ROOT"
-			git commit -q -m "layout $1: subagent -> ${MODELS[0]} (switch-profile.sh)" -- config.yaml &&
-				git push -q origin main
 			./sync-models.py >/dev/null 2>&1
+			git commit -q -m "layout $1: subagent -> ${MODELS[0]} (switch-profile.sh)" -- config.yaml models.json &&
+				git push -q origin main
 		) >"$ROOT/profile_switcher.layout.log" 2>&1 &
 	fi
 	"$ROOT/pin.sh" layout "$1" "${MODELS[@]}"

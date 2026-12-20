@@ -18,3 +18,4 @@ basalt/*.totals.json
 
 # macOS AppleDouble metadata (written when a Mac edits files over the share)
 ._*
+profile_switcher.layout.log
