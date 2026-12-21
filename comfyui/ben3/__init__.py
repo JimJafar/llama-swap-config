@@ -2,7 +2,7 @@
 
 PramaLLC/BEN3 (MIT; DINOv3 ViT-B/16 backbone under Meta's DINOv3 License) has no ComfyUI node,
 so this is a small local one. The network is BEN3's own code (ben3_model.py); the weights are
-/mnt/data/models/diffusion/background-removal/ben3.safetensors, converted once from the
+/mnt/data2/models/diffusion/background-removal/ben3.safetensors, converted once from the
 SHA-256-checked ben3.pth with torch.load(weights_only=True).
 
 Two nodes: "Remove Background (BEN3)" (images -> RGBA cut-out + mask) and "Video Background to
@@ -33,7 +33,7 @@ import folder_paths
 from .ben3_model import DPTSegmentation
 
 FOLDER = "background_removal"
-DEFAULT_DIR = "/mnt/data/models/diffusion/background-removal"
+DEFAULT_DIR = "/mnt/data2/models/diffusion/background-removal"
 NEED_GIB = 3.0      # free VRAM a card needs before BEN3 uses it (weights + 1024² activations)
 CHUNK = 4           # images per forward pass
 VIDEO_CHUNK = 8     # video frames decoded, cut out and encoded at a time

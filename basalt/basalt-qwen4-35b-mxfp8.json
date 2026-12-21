@@ -11,9 +11,9 @@
       "kv": "int8",
       "max-context": 262144,
       "max-running": 2,
-      "model": "/mnt/data/models/Qwen4-35B-A3B-Basalt/Qwen4-35B-A3B-MXFP8.basalt",
+      "model": "/mnt/data1/models/Qwen4-35B-A3B-Basalt/Qwen4-35B-A3B-MXFP8.basalt",
       "vision": "dynamic",
-      "control-vector-scaled": "/mnt/data/models/refusal-directions/Qwen4-35B-A3B-refusal-direction.gguf:1.5",
+      "control-vector-scaled": "/mnt/data1/models/refusal-directions/Qwen4-35B-A3B-refusal-direction.gguf:1.5",
       "cvec-mode": "project",
       "fit-max-tokens": true
     }

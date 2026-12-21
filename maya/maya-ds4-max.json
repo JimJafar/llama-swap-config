@@ -2,7 +2,7 @@
  "exe": "/home/jim/lab/project-maya/build/maya-ds4",
  "args": [
   "--pack",
-  "/mnt/data/models/DeepSeek-V4.1-Flash-1214-Maya-GGUF/Maya-S/maya-ds4",
+  "/mnt/data1/models/DeepSeek-V4.1-Flash-1214-Maya-GGUF/Maya-S/maya-ds4",
   "--max-context",
   "1048576",
   "--tp",
@@ -10,7 +10,7 @@
   "--dspark",
   "on",
   "--ablate",
-  "/mnt/data/models/refusal-directions/DeepSeek-V4.1-Flash-1214-refusal-direction.gguf",
+  "/mnt/data1/models/refusal-directions/DeepSeek-V4.1-Flash-1214-refusal-direction.gguf",
   "--ablate-default",
   "off",
   "--parallel",
@@ -19,7 +19,7 @@
   "off"
  ],
  "cwd": "/home/jim/lab/project-maya",
- "tokenizer": "/mnt/data/models/DeepSeek-V4.1-Flash-1214-Maya-GGUF/Maya-S/maya-ds4/tokenizer",
+ "tokenizer": "/mnt/data1/models/DeepSeek-V4.1-Flash-1214-Maya-GGUF/Maya-S/maya-ds4/tokenizer",
  "model_name": "deepseek-v4.1-flash-1214",
  "gpu": [
   2,
@@ -53,15 +53,15 @@
  "log": "/home/jim/lab/project-maya/maya-ds4-max.log",
  "installer": {
   "family": "deepseek",
-  "models_dir": "/mnt/data/models",
+  "models_dir": "/mnt/data1/models",
   "quant": "DeepSeek-V4.1-Flash-1214",
   "ds4_quant": "1214-maya-s",
-  "model_dir": "/mnt/data/models/DeepSeek-V4.1-Flash-1214-Maya-GGUF/Maya-S",
+  "model_dir": "/mnt/data1/models/DeepSeek-V4.1-Flash-1214-Maya-GGUF/Maya-S",
   "written": "2026-12-16 23:35 (by hand from Maya 1.2.21's setup for 1214 Maya-S: its pack and sampling)",
   "ablate": "loaded"
  },
  "ablate": {
-  "file": "/mnt/data/models/refusal-directions/DeepSeek-V4.1-Flash-1214-refusal-direction.gguf",
+  "file": "/mnt/data1/models/refusal-directions/DeepSeek-V4.1-Flash-1214-refusal-direction.gguf",
   "model": "DeepSeek-V4.1-Flash-1214",
   "fitted_on": "Ref-FP"
  },

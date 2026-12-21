@@ -10,7 +10,7 @@
       "kv": "fp8",
       "max-context": 786432,
       "max-running": 1,
-      "model": "/mnt/data/models/DeepSeek-V4.1-Flash-1214-STQ-Basalt/DeepSeek-V4.1-Flash-1214-STQ-2.750bpw.basalt",
+      "model": "/mnt/data2/models/DeepSeek-V4.1-Flash-1214-STQ-Basalt/DeepSeek-V4.1-Flash-1214-STQ-2.750bpw.basalt",
       "vision": "dynamic"
     }
   ],

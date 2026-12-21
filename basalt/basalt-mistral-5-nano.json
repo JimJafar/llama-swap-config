@@ -18,7 +18,7 @@
       "max-context": 262144,
       "max-running": 4,
       "fit-max-tokens": true,
-      "model": "/mnt/data/models/Mistral-5-Nano-Basalt/Mistral-5-Nano-Preview-MXFP4.basalt",
+      "model": "/mnt/data1/models/Mistral-5-Nano-Basalt/Mistral-5-Nano-Preview-MXFP4.basalt",
       "vision": "dynamic",
       "gpu-mode": "peer"
     }

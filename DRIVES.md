@@ -4,20 +4,30 @@ What is in Marvin (Supermicro H12SSL-NT, BIOS 3.6, EPYC 7443, 251 GB RAM), how e
 what was measured, and the SlimSAS adapter fault found on 2026-12-17/18. Written so the work isn't lost to a
 context reset.
 
-## Current state (2026-12-18)
+## Current state (2026-12-21)
 
-| Drive | Serial | Slot | Link | Holds |
-|---|---|---|---|---|
-| WD_BLACK SN7100 1 TB (Western Digital, fw 7615M0WD) | 25473U807053 | board M.2 | PCIe 4.0 x4 | the OS: btrfs `/`, `/home`, `/boot` |
-| ADATA XPG SX8200 Pro 2 TB (`ADATA SX8200PNP`, fw SS0411BB) | 2J4320057483 | board M.2 | PCIe 3.0 x4 (its maximum) | xfs, label `adata`, UUID `379d4ef3-5e00-4575-a8b5-a1b4ed8a12af`: a full copy of the KIOXIA (models, games, SteamLibrary, ACE-Step-1.5) |
-| KIOXIA EXCERIA BASIC 1 TB (fw A1RA0104) | YFTPSKVFZ2W0 | SlimSAS adapter (faulty) | PCIe 4.0 x4 | xfs, label `kioxia`, UUID `7431057a-d46f-4a85-a0d4-22cf10425705`: the original `/mnt/data`; **off**, waiting for a working adapter |
-| Samsung Portable SSD T3 250 GB | S2WBNP0HC01278R | USB | | btrfs `BACKUP`, `/mnt/t3-backup` |
+| Drive | Serial | Slot | Link | Mount | Holds |
+|---|---|---|---|---|---|
+| WD_BLACK SN7100 1 TB (Western Digital, fw 7615M0WD) | 25473U807053 | board M.2 | PCIe 4.0 x4 | btrfs `/`, `/home`, `/boot` | the OS; no models since 2026-12-21 |
+| KIOXIA EXCERIA BASIC 1 TB (fw A1RA0104) | YFTPSKVFZ2W0 | board M.2 | PCIe 4.0 x4 | xfs `kioxia`, UUID `7431057a-d46f-4a85-a0d4-22cf10425705`, **`/mnt/data1`** | the models used most: DeepSeek V4.1 Flash 1214 (Maya-S pack), Mistral 5 Nano, Muse Glimmer 1.5, Qwen4 35B (all Basalt), `refusal-directions`; ~440 GB used, ~490 GB free |
+| ADATA XPG SX8200 Pro 2 TB (`ADATA SX8200PNP`, fw SS0411BB) | 2J4320057483 | SlimSAS adapter (the replacement, LeHang L0225J; heatsink fitted) | PCIe 3.0 x4 (its maximum) | xfs `adata`, UUID `379d4ef3-5e00-4575-a8b5-a1b4ed8a12af`, **`/mnt/data2`** | every other model (GLM Maya-L, Qwen 3.8 Flash-Next Q4_K_XL Basalt, the llama.cpp/vLLM models, speech), all diffusion models (`models/diffusion`, ComfyUI's only store), games, SteamLibrary, ACE-Step-1.5; ~530 GB used, ~1.4 TB free |
+| Samsung Portable SSD T3 250 GB | S2WBNP0HC01278R | USB | | btrfs `BACKUP`, `/mnt/t3-backup` | backups |
 
-**Since 2026-12-18 the ADATA is mounted at `/mnt/data`** instead of the KIOXIA (fstab: the KIOXIA's line
-commented out, the ADATA's moved from `/mnt/data2` to `/mnt/data`; `/mnt/data2` removed). Its layout is
-identical, so llama-swap, Maya, ComfyUI and everything else keep their paths; `rsync -a` kept every file's
-timestamp to the nanosecond, so Maya's pack (`maya-ds4/sources.json`: size + `mtime_ns`) still matches.
-Checked: h2o-lightning-4b and `subagent` (Basalt-Qwen4-35B-MXFP8) load and answer from it.
+**2026-12-21: `/mnt/data` is gone.** The KIOXIA came back in a board M.2 slot and the ADATA moved to the new
+SlimSAS adapter. The KIOXIA's 2026-12-18 copy was cleared (only two soak-test files were not also on the
+ADATA), then the hot models were moved to it with `rsync -a` (nanosecond timestamps kept, so Maya's
+`sources.json` still matches) and a full `--checksum` compare before each source was deleted. The Qwen 3.8
+Flash-Next Q4_K_XL pack came off the system drive (`~/lab/models`), and ComfyUI's last six model files
+(MOSS Image, Qwen Image 2.1, their encoders and VAEs) moved from `~/lab/comfyui/ComfyUI/models` into the
+shared store. Paths were rewritten in llama-swap, Maya's configs and pack caches, Basalt, ComfyUI,
+diffusion-ui, `.zshrc` (`HF_HOME`), Steam and the `~/code` repos; historical notes keep `/mnt/data`.
+fstab's backup is `/etc/fstab.bak-20261221`. A root-owned empty lock file is left in
+`/mnt/data1/models/hf-cache` (`sudo rm -r /mnt/data1/models/hf-cache`).
+
+**The new adapter passed (2026-12-21):** 200 GiB sequential write at 2.98 GB/s with a crc32c read-back verify
+(3.0 GB/s, no errors), then 4 min of 4 KB 70/30 random read/write (149K read + 64K write IOPS), no timeouts
+or resets in the kernel log. With the heatsink the ADATA peaked at 60 C over ~7 min (68-69 C after 18 min
+without one). The old adapter failed within 1-2 min every time.
 
 Linux renumbers the NVMe drives (`nvme0`-`nvme2`) differently on most boots: refer to them by serial or by
 `/dev/disk/by-id/nvme-<model>_<serial>`, never by `nvmeN`.
@@ -99,15 +109,7 @@ Forcing that port to PCIe 2.0 in the BIOS would probably make it usable at ~2 GB
 
 ### Leftovers
 
-- `~/adata-sx8200-fault-report.txt` was written for an ADATA return that was cancelled. It blames the drive and
-  claims the PCIe link was clean, both wrong (see above); delete it.
-- After the 2026-12-18 evening retest the KIOXIA is `dead` again and `/mnt/kioxia` is still mounted on its shut-down
-  filesystem: `sudo umount /mnt/kioxia`. The soak's partial `.soak-test` file could not be deleted; remove it the next time
-  the drive is mounted. A dead drive comes back without a reboot: `echo 1 | sudo tee /sys/bus/pci/devices/0000:42:00.0/remove`,
-  then `echo 1 | sudo tee /sys/bus/pci/devices/0000:40:01.2/rescan` (the adapter's port; the board has no PCIe hot-plug,
-  so Linux never notices a power cycle on its own).
-- To bring the KIOXIA back on a working adapter: uncomment its fstab line and give it a new mount point (it holds
-  the same data as the ADATA as of 2026-12-18 09:55), or reformat it as spare space.
+- The KIOXIA's leftovers (the `.soak-test` file, `/mnt/kioxia`) were cleared on 2026-12-21 when it came back.
 
 ### Testing a replacement adapter
 

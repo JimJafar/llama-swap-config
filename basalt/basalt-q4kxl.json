@@ -14,7 +14,7 @@
       "kv": "int8",
       "max-context": 262144,
       "max-running": 2,
-      "model": "/home/jim/lab/models/Qwen3.8-FN-UD-Q4_K_XL-Q8table.basalt",
+      "model": "/mnt/data2/models/Qwen3.8-FN-UD-Q4_K_XL-Q8table.basalt",
       "vision": "dynamic"
     }
   ],
