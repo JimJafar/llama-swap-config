@@ -75,7 +75,7 @@
           }
         },
         {
-          "id": "subagent",
+          "id": "muse-glimmer",
           "input": [
             "text",
             "image"
@@ -121,7 +121,7 @@
           }
         },
         {
-          "id": "mistral-5-nano",
+          "id": "subagent",
           "input": [
             "text",
             "image"
