@@ -1,0 +1,6 @@
+{"model": "Basalt-Muse-Glimmer-1.5", "label": "glimmer-0.11.0", "date": "2026-12-23 19:16", "users": 1, "total_tokens": 1024, "wall_s": 13.2, "aggregate_tps": 77.9, "per_request_decode_tps": [76.8]}
+{"model": "Basalt-Muse-Glimmer-1.5", "label": "glimmer-0.11.0", "date": "2026-12-23 19:16", "users": 2, "total_tokens": 2048, "wall_s": 18.9, "aggregate_tps": 108.3, "per_request_decode_tps": [57.8, 54.4]}
+{"model": "Basalt-Muse-Glimmer-1.5", "label": "glimmer-0.11.0", "date": "2026-12-23 19:17", "users": 3, "total_tokens": 3072, "wall_s": 20.1, "aggregate_tps": 152.8, "per_request_decode_tps": [55.6, 53.1, 51.1]}
+{"model": "Basalt-Muse-Glimmer-1.5", "label": "glimmer-0.11.0", "date": "2026-12-23 19:17", "users": 4, "total_tokens": 4096, "wall_s": 19.2, "aggregate_tps": 213.8, "per_request_decode_tps": [57.8, 55.2, 53.7, 54.0]}
+{"model": "Basalt-Muse-Glimmer-1.5", "label": "glimmer-0.11.0-repeat2", "date": "2026-12-23 19:17", "users": 2, "total_tokens": 2048, "wall_s": 16.6, "aggregate_tps": 123.2, "per_request_decode_tps": [69.2, 61.8]}
+{"model": "Basalt-Muse-Glimmer-1.5", "label": "glimmer-0.11.0-repeat2", "date": "2026-12-23 19:18", "users": 2, "total_tokens": 2048, "wall_s": 16.5, "aggregate_tps": 124.4, "per_request_decode_tps": [63.7, 62.4]}
