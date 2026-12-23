@@ -1,0 +1,4 @@
+{"model": "Basalt-Mistral-5-Nano", "label": "before-0.10.0", "date": "2026-12-23 13:06", "users": 1, "total_tokens": 1024, "wall_s": 6.6, "aggregate_tps": 154.1, "per_request_decode_tps": [156.4]}
+{"model": "Basalt-Mistral-5-Nano", "label": "before-0.10.0", "date": "2026-12-23 13:06", "users": 2, "total_tokens": 2048, "wall_s": 8.9, "aggregate_tps": 229.0, "per_request_decode_tps": [120.7, 116.3]}
+{"model": "Basalt-Mistral-5-Nano", "label": "after-0.11.0", "date": "2026-12-23 13:33", "users": 1, "total_tokens": 1024, "wall_s": 5.4, "aggregate_tps": 190.6, "per_request_decode_tps": [194.0]}
+{"model": "Basalt-Mistral-5-Nano", "label": "after-0.11.0", "date": "2026-12-23 13:33", "users": 2, "total_tokens": 2048, "wall_s": 7.7, "aggregate_tps": 265.4, "per_request_decode_tps": [134.4, 133.3]}

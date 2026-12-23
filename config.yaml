@@ -416,6 +416,8 @@ models:
     # with -DBASALT_MODELS="deepseek41;qwen4exp" -DPEER_AMPERE=ON); the other Basalt entries stay on ~/lab/basalt 0.7.3.
     # 2026-12-20: ~/lab/basalt-next rebuilt at v0.10.0 (a4cfc94f7) with -DBASALT_MODELS="qwen4exp;museglimmer;mistral5"
     # -DPEER_AMPERE=ON; this entry and Basalt-Muse-Glimmer-1.5 share it.
+    # 2026-12-23: rebuilt at v0.11.0 (14a54d723), same options; Basalt-Mistral-5-Nano measured on it, this entry and
+    # Glimmer not re-measured yet.
     # Measured the same way (bench/results/*-basalt-qwen4-mxfp8-2026-12-19*), two runs each:
     #   0.7.3, these 2 cards          212-220 / 9,110-10,368 / 278-282 / 232 / 330
     #   v0.9.0, these 2 cards (this)  230-234 / 9,015-10,291 / 251-289 / 245 / 321
@@ -503,7 +505,7 @@ models:
     # 3090 + ZOTAC. Mistral 5 Nano Preview (NemoChonk-Nano-95B-A7B-Preview: 95B, ~7B active, text and images;
     # Mistral 5 Ecosystem Open-Weight License, a modified MIT), Basalt's MXFP4 pack
     # (jesdga/Mistral-5-Nano-Basalt@3a56834, 55.15 GiB, SHA-256 checked): the routed experts are Mistral's released
-    # MXFP4 bit for bit. Basalt 0.10.0 (~/lab/basalt-next). 5070 Ti main + MSI 5060 Ti peer (248 of 512 experts a
+    # MXFP4 bit for bit. Basalt 0.11.0 since 2026-12-23 (~/lab/basalt-next). 5070 Ti main + MSI 5060 Ti peer (248 of 512 experts a
     # layer on the cards, ~32 GiB in RAM); split mode isn't available for it and the 3090 can't be its peer.
     # Engine config basalt/basalt-mistral-5-nano.json: --kv int8, 262,144 context, 4 slots, MTP drafts (--spec 4).
     # REASONING: Nano's levels are low, high (its default) and max; it always reasons (none and minimal are low,
@@ -515,6 +517,10 @@ models:
     #   ZOTAC alone                86-91  / 3,620-3,825 / 102-108 /  89 / 131
     #   5070 Ti + MSI beside maya-deepseek (this layout): 161 / 6,921-7,393 / 190-201 / 165 / 245 with DeepSeek idle;
     #   both generating at once: Nano 122, DeepSeek 43 (they share the CPU for their RAM experts); 77 GB RAM left.
+    # 2026-12-23: Basalt 0.11.0 (~/lab/basalt-next rebuilt, same options, same pack and engine config), beside an idle
+    # maya-deepseek, essay decode / 30K read / after / 1 / 2 users: 0.10.0 151-157 / 7,031-7,050 / 177-193 / 154 / 229,
+    # 0.11.0 181-193 / 7,864-7,991 / 211-218 / 191 / 265 (bench/results/*-update-nano-deepseek-2026-12-23.jsonl).
+    # 0.11.0's tensor mode (--gpu-mode tensor, every layer split over two cards) is one slot and no images: not tried.
     checkEndpoint: /health
     proxy: http://127.0.0.1:${PORT}
     useModelName: mistral-5-nano
@@ -1150,6 +1156,9 @@ models:
     # keeps it: llama-swap no longer swaps it out for maya-glm; the two free each other's cards in their cmds.
     # Measured 2026-12-20 beside Glimmer (1214 Maya-S, 400K): essay 44-46 tok/s, 30K read ~1,230, after 40-41,
     # 108K read in 84 s then 45; loads in 106 s (123 GB of experts copied to RAM). November's 1017 pair: 29 / 1,048 / 26.
+    # 2026-12-23: Maya 1.2.36 (ef39d363; its setup rewrote the config with the same settings, calibration DSpark 49.6 vs
+    # 39.1 without), beside an idle Nano, essay / 30K read / after: 1.2.35 42.6-47.2 / 1,520-1,525 / 40.8-44.5,
+    # 1.2.36 46.2-48.6 / 1,332-1,511 / 42.0-44.1 (level; 1.2.35's reads varied as much); load 177 s.
     env:
       - LS_MODEL=maya-deepseek
     cmd: >-
