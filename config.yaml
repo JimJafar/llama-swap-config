@@ -1162,6 +1162,11 @@ models:
     # 2026-12-23: Maya 1.2.36 (ef39d363; its setup rewrote the config with the same settings, calibration DSpark 49.6 vs
     # 39.1 without), beside an idle Nano, essay / 30K read / after: 1.2.35 42.6-47.2 / 1,520-1,525 / 40.8-44.5,
     # 1.2.36 46.2-48.6 / 1,332-1,511 / 42.0-44.1 (level; 1.2.35's reads varied as much); load 177 s.
+    # 2026-12-24: Maya 1.2.39 (0626819e; same settings from its setup) and DS4_DSPARK_SAMPLE=1 in the overrides file.
+    # bench/ds4_tune.py, Nano idle, essay / after a 30K read / code: 1.2.36 44.2 / 42.8 / 45.6 (3 runs), 1.2.39
+    # 46.6 / 43.1 / 44.2 (6 runs: level, its Zen 3 IQ2_XXS code included), with sampled drafts 47.4 / 43.0 / 49.7 (6).
+    # Not kept: MAYA_DS4_DRAFT_COST=1 on top (48.4 / 43.5 / 49.7, within the noise), 22 or 20 CPU threads (no faster).
+    # Nano working at the same time costs DeepSeek 8-14%.
     env:
       - LS_MODEL=maya-deepseek
     cmd: >-

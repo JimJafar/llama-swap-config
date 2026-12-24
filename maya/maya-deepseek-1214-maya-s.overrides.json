@@ -1,5 +1,5 @@
 {
-  "_what": "Merged into ~/lab/project-maya/maya-ds4.json by run-maya.sh at every start (Maya's setup rewrites that file on an update). DeepSeek on the 3090 + ZOTAC beside Basalt; measured 2026-11-16 in bench/results/llm-ds4-pair-2026-11-16.jsonl (Maya 1.1.65): 26.4 -> 29.2 tok/s decode, 428 -> 1,048 tok/s reading 29K, load ~1 -> ~5 min.",
+  "_what": "Merged into ~/lab/project-maya/maya-ds4.json by run-maya.sh at every start (Maya's setup rewrites that file on an update). DeepSeek on the 3090 + ZOTAC beside Basalt; measured 2026-11-16 in bench/results/llm-ds4-pair-2026-11-16.jsonl (Maya 1.1.65): 26.4 -> 29.2 tok/s decode, 428 -> 1,048 tok/s reading 29K, load ~1 -> ~5 min. DS4_DSPARK_SAMPLE (drafts drawn from the drafter's distribution, same output distribution) added 2026-12-24 on Maya 1.2.39: code 44.2 -> 49.7 tok/s, essay and after a 30K read level (bench/ds4_tune.py, bench/results/llm-ds4-tune-2026-12-24.jsonl).",
   "env": {
     "MAYA_DS4_TP_GGUF_UNEVEN": "1",
     "MAYA_DS4_TP_CHECK": "1",
@@ -9,7 +9,8 @@
     "MAYA_DS4_COPY_SWAP": "1",
     "MAYA_DS4_HOST_FREE_TP": "1",
     "MAYA_DS4_HC_FUSE": "2",
-    "MAYA_DS4_ROUTE_FUSE": "2"
+    "MAYA_DS4_ROUTE_FUSE": "2",
+    "DS4_DSPARK_SAMPLE": "1"
   },
   "args": {
     "--tp": "2",
