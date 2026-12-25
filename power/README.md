@@ -18,18 +18,23 @@ for each value are in the script.
 
 # Switching Marvin off when idle
 
-Marvin idles at about 175 W. The board has no suspend-to-RAM (only `s2idle`), so the plan is a
-full shutdown, with Colin powering it on through the BMC (192.168.1.72, reserved in the router).
+Marvin idles at about 175 W. The board has no suspend-to-RAM (only `s2idle`), so it shuts down
+fully, and Colin powers it on through the BMC (192.168.1.72, reserved in the router). Power-on to
+first model took 142 s on 2026-12-25; `maya-deepseek` about 2.5 minutes more.
 
-**`idle-check.py`: log only, it cannot shut Marvin down.** Every 5 minutes it records when Marvin
-had been idle for 60 minutes, and what would have needed it again. Installed on Marvin as a user
-timer; it runs from this folder, so edits take effect at once:
+**`idle-check.py`** runs every 5 minutes as a user timer and powers off after 60 idle minutes.
+What counts as activity, and what only holds a shutdown back, is at the top of the script. It
+runs from this folder, so edits take effect at once. Install:
 
 ```sh
 cp idle-check.service idle-check.timer ~/.config/systemd/user/
 systemctl --user daemon-reload && systemctl --user enable --now idle-check.timer
-./idle-check.py --report      # hours it would have been off, and what ended each spell
+sudo install -m 644 50-idle-check-poweroff.rules /etc/polkit-1/rules.d/   # power off without a password
+mkdir -p ~/.config/idle-check && touch ~/.config/idle-check/enabled       # real shutdowns on
 ```
+
+- Keep Marvin on (back to logging only): `rm ~/.config/idle-check/enabled`; `touch` it to resume.
+- Hours off, and when it was needed again: `./idle-check.py --report`
 
 **`wake-marvin`** runs on Colin: `scp wake-marvin colin:.local/bin/`. It pins the BMC's public
 key; to read a new one after a BMC firmware update:
@@ -39,5 +44,5 @@ openssl s_client -connect 192.168.1.72:443 </dev/null 2>/dev/null | openssl x509
   openssl pkey -pubin -outform der | openssl dgst -sha256 -binary | base64
 ```
 
-Before real shutdowns: test a power-on from off, move Colin's 03:45 backup (it writes to Marvin's
-USB drive), and deal with whatever the report shows using Marvin unattended.
+Also using `wake-marvin`: Home Assistant's "Wake Marvin" button (`~/code/alexa-marvin/ha` on
+Colin) and Colin's daily backup (`~/code/marvin-backup/colin`).

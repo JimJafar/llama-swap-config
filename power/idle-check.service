@@ -1,5 +1,5 @@
 [Unit]
-Description=Log when Marvin could have been switched off (~/llama-swap/power/idle-check.py, log only)
+Description=Switch Marvin off when idle (~/llama-swap/power/idle-check.py)
 
 [Service]
 Type=oneshot

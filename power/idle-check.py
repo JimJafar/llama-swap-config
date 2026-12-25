@@ -1,8 +1,9 @@
 #!/usr/bin/env python3
-"""Log when Marvin could have been switched off, and why it would have been needed again.
+"""Switch Marvin off after 60 idle minutes, and log when and what it was needed for again.
 
-LOG ONLY: nothing in this file can shut the machine down. Run every 5 minutes by
-idle-check.timer (user unit). `idle-check.py --report` sums up the log.
+It powers off only while ~/.config/idle-check/enabled exists; without that file it just logs
+"would shut down now". Run every 5 minutes by idle-check.timer (user unit). Colin powers
+Marvin back on (wake-marvin). `idle-check.py --report` sums up the log.
 
 Activity restarts the idle count: a POST to llama-swap, a busy GPU or CPU, typing in a
 terminal, a Claude / Codex / Pi transcript being written. A session that is merely open does
@@ -16,11 +17,12 @@ import collections, datetime, glob, json, os, re, subprocess, sys, time
 IDLE_MIN = int(os.environ.get("IDLE_MIN", "60"))
 HOME = os.path.expanduser("~")
 STATE_DIR = f"{HOME}/.local/state/idle-check"
+ENABLED = f"{HOME}/.config/idle-check/enabled"
 STATE, LOG = f"{STATE_DIR}/state.json", f"{STATE_DIR}/events.jsonl"
 SWAP_LOG = f"{HOME}/.pm2/logs/llama-swap-out.log"
 TRANSCRIPTS = [f"{HOME}/.claude/projects", f"{HOME}/.codex/sessions", f"{HOME}/.pi/agent/sessions"]
 UNITS = ["marvin-backup.service", "restic-prune.service"]
-PROGRAMS = ["restic", "pacman", "makepkg", "aria2c", "rsync"]
+PROGRAMS = ["restic", "pacman", "makepkg", "aria2c", "curl", "wget", "rsync"]
 GPU_BUSY_PCT, CPU_BUSY_CORES = 10, 2.0
 
 
@@ -95,6 +97,19 @@ def log(event, **data):
     print(event, json.dumps(data), flush=True)
 
 
+def save(state):
+    with open(STATE + ".tmp", "w") as f:
+        json.dump(state, f)
+        f.flush()
+        os.fsync(f.fileno())
+    os.replace(STATE + ".tmp", STATE)
+
+
+def power_off():
+    """Allowed without a password by 50-idle-check-poweroff.rules (polkit)."""
+    return subprocess.run(["systemctl", "--no-ask-password", "poweroff"], capture_output=True, text=True)
+
+
 def check():
     os.makedirs(STATE_DIR, exist_ok=True)
     now = time.time()
@@ -134,25 +149,35 @@ def check():
         last = max(last, boot)
 
     if state["off_since"] and last > state["off_since"]:
-        log("would be needed", off_hours=round((last - state["off_since"]) / 3600, 2), why=why)
-        state["off_since"] = None
-    elif not state["off_since"] and now - last >= IDLE_MIN * 60:
+        log("back on" if state.get("real") else "would be needed",
+            off_hours=round((last - state["off_since"]) / 3600, 2), why=why)
+        state["off_since"], state["real"] = None, False
+    state.update(last_active=last, last_check=now)
+    live = os.path.exists(ENABLED)
+    if live and state["off_since"] and not state.get("real"):
+        state["off_since"] = None  # switched to real shutdowns during a dry-run spell
+    if not state["off_since"] and now - last >= IDLE_MIN * 60:
         if held:
             print("idle, held back by", ", ".join(held), flush=True)
+        elif live:
+            save({**state, "off_since": now, "real": True})
+            done = power_off()
+            if done.returncode:
+                save(state)
+                sys.exit(f"power-off refused: {done.stderr.strip()}")
+            log("shutting down", idle_minutes=round((now - last) / 60))
+            return
         else:
             log("would shut down now", idle_minutes=round((now - last) / 60))
             state["off_since"] = now
-    state.update(last_active=last, last_check=now)
-    with open(STATE + ".tmp", "w") as f:
-        json.dump(state, f)
-    os.replace(STATE + ".tmp", STATE)
+    save(state)
 
 
 def report():
     recs = [json.loads(l) for l in open(LOG)]
     state = json.load(open(STATE))
     days = (time.time() - datetime.datetime.fromisoformat(recs[0]["time"]).timestamp()) / 86400
-    ends = [r for r in recs if r["event"] == "would be needed"]
+    ends = [r for r in recs if r["event"] in ("would be needed", "back on")]
     off = sum(r["off_hours"] for r in ends)
     if state["off_since"]:
         off += (time.time() - state["off_since"]) / 3600

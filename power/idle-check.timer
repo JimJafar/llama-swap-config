@@ -1,5 +1,5 @@
 [Unit]
-Description=Check every 5 minutes whether Marvin is idle (log only)
+Description=Check every 5 minutes whether Marvin is idle
 
 [Timer]
 OnCalendar=*:0/5
