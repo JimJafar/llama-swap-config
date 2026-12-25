@@ -1,0 +1,44 @@
+#!/usr/bin/env bash
+# Power Marvin on through its BMC and wait until a model is ready. Runs on Colin
+# (~/.local/bin/wake-marvin); source: Marvin, ~/llama-swap/power/wake-marvin.
+#   wake-marvin             power on if off, then wait (up to 15 minutes)
+#   wake-marvin --no-wait   power on if off, then return
+#   wake-marvin --status    print On or Off, change nothing
+# Login: ~/.config/wake-marvin/netrc (BMC user colin-wake, role Operator).
+set -euo pipefail
+BMC=https://192.168.1.72
+SYSTEM=$BMC/redfish/v1/Systems/1
+SWAP=https://marvin.akita-betelgeuse.ts.net:8033
+NETRC=$HOME/.config/wake-marvin/netrc
+# The BMC signs its own certificate, so -k plus its pinned public key. If curl exits 90 after
+# a BMC firmware update or certificate change, the pin needs replacing (power/README.md).
+PIN='sha256//LKjp+jpk/wLrT5iCnL/liAWeQ8yh1Q6UC7gaa7wDY4I='
+
+bmc() { curl -sSk --fail-with-body --pinnedpubkey "$PIN" --netrc-file "$NETRC" -m 20 "$@"; }
+power() { bmc "$SYSTEM" | jq -er .PowerState; }
+
+case "${1:-}" in
+    ''|--no-wait|--status) ;;
+    *) sed -n '2,7s/^# \{0,1\}//p' "$0"; exit 2 ;;
+esac
+
+state=$(power)
+if [ "${1:-}" = --status ]; then echo "$state"; exit; fi
+if [ "$state" = Off ]; then
+    bmc -H 'Content-Type: application/json' -d '{"ResetType":"On"}' \
+        "$SYSTEM/Actions/ComputerSystem.Reset" >/dev/null
+    echo "Marvin was off: power-on sent."
+else
+    echo "Marvin's power is already $state."
+fi
+[ "${1:-}" = --no-wait ] && exit
+
+echo "Waiting for a model..."
+end=$((SECONDS + 900))
+while [ $SECONDS -lt $end ]; do
+    ready=$(curl -s -m 5 "$SWAP/running" | jq -r '[.running[]? | select(.state == "ready") | .model] | join(", ")' 2>/dev/null || true)
+    if [ -n "$ready" ]; then echo "Ready after ${SECONDS}s: $ready"; exit; fi
+    sleep 5
+done
+echo "No model ready after 15 minutes (power: $(power))." >&2
+exit 1

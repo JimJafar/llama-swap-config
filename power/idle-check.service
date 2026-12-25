@@ -1,0 +1,6 @@
+[Unit]
+Description=Log when Marvin could have been switched off (~/llama-swap/power/idle-check.py, log only)
+
+[Service]
+Type=oneshot
+ExecStart=/usr/bin/python3 %h/llama-swap/power/idle-check.py
