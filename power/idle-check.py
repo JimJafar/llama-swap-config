@@ -55,8 +55,22 @@ def cpu_times():
     return sum(v), v[3] + v[4]
 
 
+def process_times():
+    """{pid: (CPU seconds used, name)}"""
+    times = {}
+    for path in glob.glob("/proc/[0-9]*/stat"):
+        try:
+            stat = open(path).read()
+        except OSError:
+            continue  # ended meanwhile
+        name, rest = stat[stat.index("(") + 1:stat.rindex(")")], stat[stat.rindex(")") + 2:].split()
+        times[path.split("/")[2]] = ((int(rest[11]) + int(rest[12])) / os.sysconf("SC_CLK_TCK"), name)
+    return times
+
+
 def busy(samples=5):
-    """Highest GPU utilisation, and mean busy cores, over about five seconds."""
+    """Highest GPU utilisation, mean busy cores and the busiest program, over about five seconds."""
+    start, before = time.monotonic(), process_times()
     total, idle = cpu_times()
     gpu = 0
     for _ in range(samples):
@@ -64,7 +78,10 @@ def busy(samples=5):
         gpu = max([gpu] + [int(x) for x in out.split() if x.isdigit()])
         time.sleep(1)
     t2, i2 = cpu_times()
-    return gpu, (1 - (i2 - idle) / max(1, t2 - total)) * os.cpu_count()
+    took = time.monotonic() - start
+    used, name, pid = max(((t - before.get(pid, (0,))[0]) / took, name, pid)
+                          for pid, (t, name) in process_times().items())
+    return gpu, (1 - (i2 - idle) / max(1, t2 - total)) * os.cpu_count(), f"{name} pid {pid} {used:.1f}"
 
 
 def newest_transcript():
@@ -136,17 +153,19 @@ def check():
     last = max(last, min(wrote, now))
     held = blockers()
     if not held:  # a running backup uses the CPU itself
-        gpu, cores = busy()
+        gpu, cores, top = busy()
         if gpu >= GPU_BUSY_PCT:
             why.append(f"GPU {gpu}%")
             last = now
         if cores >= CPU_BUSY_CORES:
-            why.append(f"CPU {cores:.1f} cores")
+            why.append(f"CPU {cores:.1f} cores, most by {top}")
             last = now
     boot = now - float(open("/proc/uptime").read().split()[0])
     if boot > prev:
         why.append("booted")
         last = max(last, boot)
+
+    print(f"active: {'; '.join(why)}" if why else f"quiet for {(now - last) / 60:.0f} min", flush=True)
 
     if state["off_since"] and last > state["off_since"]:
         log("back on" if state.get("real") else "would be needed",

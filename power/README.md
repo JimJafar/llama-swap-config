@@ -34,6 +34,8 @@ mkdir -p ~/.config/idle-check && touch ~/.config/idle-check/enabled       # real
 ```
 
 - Keep Marvin on (back to logging only): `rm ~/.config/idle-check/enabled`; `touch` it to resume.
+- What each check saw (activity, minutes quiet, anything delaying a shutdown):
+  `journalctl --user -u idle-check -o cat -n 40`
 - Hours off, and when it was needed again: `./idle-check.py --report`
 
 **`wake-marvin`** runs on Colin: `scp wake-marvin colin:.local/bin/`. It pins the BMC's public
