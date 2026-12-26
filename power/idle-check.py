@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Switch Marvin off after 60 idle minutes, and log when and what it was needed for again.
+"""Switch Marvin off after 30 idle minutes, and log when and what it was needed for again.
 
 It powers off only while ~/.config/idle-check/enabled exists; without that file it just logs
 "would shut down now". Run every 5 minutes by idle-check.timer (user unit). Colin powers
@@ -9,12 +9,12 @@ Activity restarts the idle count: a POST to llama-swap, a busy GPU or CPU, typin
 terminal, a Claude / Codex / Pi transcript being written. A session that is merely open does
 not count (one Claude session is always open in tmux).
 Blockers only hold a shutdown back: backups, prune, package updates, big downloads. Marvin's
-backup runs hourly, so counting it as activity would mean never being idle for 60 minutes.
+backup runs hourly, so counting it as activity would mean never being idle for 30 minutes.
 Not seen: Samba clients and ClipCascade.
 """
 import collections, datetime, glob, json, os, re, subprocess, sys, time
 
-IDLE_MIN = int(os.environ.get("IDLE_MIN", "60"))
+IDLE_MIN = int(os.environ.get("IDLE_MIN", "30"))
 HOME = os.path.expanduser("~")
 STATE_DIR = f"{HOME}/.local/state/idle-check"
 ENABLED = f"{HOME}/.config/idle-check/enabled"

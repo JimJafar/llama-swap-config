@@ -22,7 +22,7 @@ Marvin idles at about 175 W. The board has no suspend-to-RAM (only `s2idle`), so
 fully, and Colin powers it on through the BMC (192.168.1.72, reserved in the router). Power-on to
 first model took 142 s on 2026-12-25; `maya-deepseek` about 2.5 minutes more.
 
-**`idle-check.py`** runs every 5 minutes as a user timer and powers off after 60 idle minutes.
+**`idle-check.py`** runs every 5 minutes as a user timer and powers off after 30 idle minutes (60 until 2026-12-26).
 What counts as activity, and what only holds a shutdown back, is at the top of the script. It
 runs from this folder, so edits take effect at once. Install:
 
