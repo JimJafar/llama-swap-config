@@ -121,7 +121,7 @@
           }
         },
         {
-          "id": "subagent",
+          "id": "mistral-5-nano",
           "input": [
             "text",
             "image"
@@ -167,11 +167,11 @@
           }
         },
         {
+          "id": "subagent",
           "input": [
             "text",
             "image"
           ],
-          "id": "hy4",
           "contextWindow": 131072,
           "maxTokens": 124518,
           "reasoning": true,
@@ -190,11 +190,11 @@
           }
         },
         {
+          "id": "Basalt-Hy4.1-Flash",
           "input": [
             "text",
             "image"
           ],
-          "id": "Basalt-Hy4.1-Flash",
           "contextWindow": 131072,
           "maxTokens": 124518,
           "reasoning": true,
