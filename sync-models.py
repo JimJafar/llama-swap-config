@@ -140,6 +140,8 @@ BASALT_CONFIGS: dict[str, Path] = {
     "Basalt-Muse-Glimmer-1.5": Path(__file__).resolve().parent / "basalt" / "basalt-muse-glimmer-1.5.json",
     # 2026-12-20: Mistral 5 Nano (`subagent` in the nano-deepseek layout).
     "Basalt-Mistral-5-Nano": Path(__file__).resolve().parent / "basalt" / "basalt-mistral-5-nano.json",
+    # 2026-12-26: Hy4.1-flash (`subagent` in the hy4-deepseek layout).
+    "Basalt-Hy4.1-Flash": Path(__file__).resolve().parent / "basalt" / "basalt-hy4.1-flash.json",
 }
 
 
@@ -358,6 +360,25 @@ THINKING_WIRING = [
                 "off": None, "minimal": None, "low": "low",
                 "medium": None, "high": "high",
                 "xhigh": None, "max": "max",
+            },
+            "compat": {
+                "supportsDeveloperRole": False,
+                "thinkingFormat": "openai",
+            },
+        },
+    },
+    # Hy4.1-flash on Basalt (2026-12-26, `subagent` in the hy4-deepseek layout): BEFORE the Basalt spec.
+    # Its template has thinking at `high` (the default) or off; every other level renders as high.
+    {
+        "marker": "hy4",
+        "label": "Hy4.1 (Basalt)",
+        "defaultLevel": "high",
+        "fields": {
+            "reasoning": True,
+            "thinkingLevelMap": {
+                "off": "none", "minimal": None, "low": None,
+                "medium": None, "high": "high",
+                "xhigh": None, "max": None,
             },
             "compat": {
                 "supportsDeveloperRole": False,

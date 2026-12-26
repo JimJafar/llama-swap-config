@@ -167,6 +167,52 @@
           }
         },
         {
+          "input": [
+            "text",
+            "image"
+          ],
+          "id": "hy4",
+          "contextWindow": 131072,
+          "maxTokens": 124518,
+          "reasoning": true,
+          "thinkingLevelMap": {
+            "off": "none",
+            "minimal": null,
+            "low": null,
+            "medium": null,
+            "high": "high",
+            "xhigh": null,
+            "max": null
+          },
+          "compat": {
+            "supportsDeveloperRole": false,
+            "thinkingFormat": "openai"
+          }
+        },
+        {
+          "input": [
+            "text",
+            "image"
+          ],
+          "id": "Basalt-Hy4.1-Flash",
+          "contextWindow": 131072,
+          "maxTokens": 124518,
+          "reasoning": true,
+          "thinkingLevelMap": {
+            "off": "none",
+            "minimal": null,
+            "low": null,
+            "medium": null,
+            "high": "high",
+            "xhigh": null,
+            "max": null
+          },
+          "compat": {
+            "supportsDeveloperRole": false,
+            "thinkingFormat": "openai"
+          }
+        },
+        {
           "id": "Q3.8-27B-Q6KM",
           "input": [
             "text"

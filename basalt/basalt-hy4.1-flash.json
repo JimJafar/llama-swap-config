@@ -1,0 +1,26 @@
+{
+  "engine": {},
+  "models": [
+    {
+      "alias": "hy4.1-flash",
+      "gpu": "0,1",
+      "gpu-mode": "split",
+      "kv": "fp16",
+      "max-context": 131072,
+      "max-running": 1,
+      "fit-max-tokens": true,
+      "model": "/mnt/data2/models/Hy4.1-flash-Basalt/Hy4.1-flash-NVFP4.basalt",
+      "vision": "dynamic"
+    }
+  ],
+  "server": {
+    "allowed-host": [
+      ".akita-betelgeuse.ts.net",
+      "marvin"
+    ],
+    "host": "127.0.0.1",
+    "port": 8080,
+    "health-loading": 503
+  },
+  "version": 2
+}

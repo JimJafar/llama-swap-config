@@ -361,7 +361,7 @@ models:
     env:
       - FREE_MODELS_NO_ENGINE_WAIT=1
     cmd: >-
-      /home/jim/llama-swap/strata/free-models.sh Basalt-Qwen4-35B-MXFP8,Basalt-Muse-Glimmer-1.5,Basalt-Mistral-5-Nano,curator-grooming,curator-harvesting,gemma-4-31B-Q4-MTP
+      /home/jim/llama-swap/strata/free-models.sh Basalt-Qwen4-35B-MXFP8,Basalt-Muse-Glimmer-1.5,Basalt-Mistral-5-Nano,Basalt-Hy4.1-Flash,curator-grooming,curator-harvesting,gemma-4-31B-Q4-MTP
       /home/jim/llama-swap/basalt/run-basalt.sh ${PORT} /home/jim/llama-swap/basalt/basalt-q4kxl.json
       GPU-d64df8cf-c877-b43d-d9a5-d6b0e38e504a,GPU-57bbb375-a61a-6662-e9c8-447b948f0833
     # `subagent` (the factory builder role, the librarian curator) moved here from Strata;
@@ -429,7 +429,7 @@ models:
       - FREE_MODELS_NO_ENGINE_WAIT=1
       - BASALT_DIR=/home/jim/lab/basalt-next
     cmd: >-
-      /home/jim/llama-swap/strata/free-models.sh Basalt-Q4KXL,Basalt-Muse-Glimmer-1.5,Basalt-Mistral-5-Nano,curator-grooming,curator-harvesting,gemma-4-31B-Q4-MTP
+      /home/jim/llama-swap/strata/free-models.sh Basalt-Q4KXL,Basalt-Muse-Glimmer-1.5,Basalt-Mistral-5-Nano,Basalt-Hy4.1-Flash,curator-grooming,curator-harvesting,gemma-4-31B-Q4-MTP
       /home/jim/llama-swap/basalt/run-basalt.sh ${PORT} /home/jim/llama-swap/basalt/basalt-qwen4-35b-mxfp8.json
       GPU-d64df8cf-c877-b43d-d9a5-d6b0e38e504a,GPU-57bbb375-a61a-6662-e9c8-447b948f0833
     # 2026-12-19: `subagent` and `subagent-voice` moved to Basalt-Muse-Glimmer-1.5 (Jim's call); `qwen4` and
@@ -489,7 +489,7 @@ models:
       - BASALT_DIR=/home/jim/lab/basalt-next
       - LS_MODEL=Basalt-Muse-Glimmer-1.5
     cmd: >-
-      /home/jim/llama-swap/strata/free-models.sh Basalt-Q4KXL,Basalt-Qwen4-35B-MXFP8,Basalt-Mistral-5-Nano,curator-grooming,curator-harvesting,gemma-4-31B-Q4-MTP
+      /home/jim/llama-swap/strata/free-models.sh Basalt-Q4KXL,Basalt-Qwen4-35B-MXFP8,Basalt-Mistral-5-Nano,Basalt-Hy4.1-Flash,curator-grooming,curator-harvesting,gemma-4-31B-Q4-MTP
       /home/jim/llama-swap/basalt/run-basalt.sh ${PORT} /home/jim/llama-swap/basalt/basalt-muse-glimmer-1.5.json
       GPU-d64df8cf-c877-b43d-d9a5-d6b0e38e504a,GPU-57bbb375-a61a-6662-e9c8-447b948f0833
     # 2026-12-20: `subagent` and `subagent-voice` belong to the active layout's subagent (this entry in the
@@ -532,7 +532,7 @@ models:
       - BASALT_DIR=/home/jim/lab/basalt-next
       - LS_MODEL=Basalt-Mistral-5-Nano
     cmd: >-
-      /home/jim/llama-swap/strata/free-models.sh Basalt-Q4KXL,Basalt-Qwen4-35B-MXFP8,Basalt-Muse-Glimmer-1.5,curator-grooming,curator-harvesting,gemma-4-31B-Q4-MTP
+      /home/jim/llama-swap/strata/free-models.sh Basalt-Q4KXL,Basalt-Qwen4-35B-MXFP8,Basalt-Muse-Glimmer-1.5,Basalt-Hy4.1-Flash,curator-grooming,curator-harvesting,gemma-4-31B-Q4-MTP
       /home/jim/llama-swap/basalt/run-basalt.sh ${PORT} /home/jim/llama-swap/basalt/basalt-mistral-5-nano.json
       GPU-d64df8cf-c877-b43d-d9a5-d6b0e38e504a,GPU-57bbb375-a61a-6662-e9c8-447b948f0833
     aliases: [subagent, mistral-5-nano]  # layout: subagent
@@ -543,9 +543,39 @@ models:
       # layout: subagent-voice >>>
       setParamsByID:
         # Home Assistant's voice alias (moves with `subagent`): reasoning_effort none, which
-        # Glimmer and Nano both run as low (neither can switch thinking off).
+        # Glimmer and Nano run as low (they can't switch thinking off) and Hy4.1 as off.
         "subagent-voice":
           reasoning_effort: none
+      # <<< layout: subagent-voice
+
+  Basalt-Hy4.1-Flash:
+    # 2026-12-26, Jim's call after a trial: `subagent` in the hy4-deepseek layout, beside maya-deepseek on the
+    # 3090 + ZOTAC. Tencent's Hy4.1-flash (220B, ~12B active; text and images), Basalt's NVFP4 pack
+    # (jesdga/Hy4.1-flash-Basalt, 158.8 GB, SHA-256 checked, on /mnt/data2). It needs a Basalt newer than 0.11.0:
+    # its own build, ~/lab/basalt-hy41 (main at e9fcca557, 2026-12-25). 5070 Ti + MSI 5060 Ti, gpu-mode split;
+    # ~78 GiB of experts in RAM (~34 GiB left free with DeepSeek loaded too).
+    # Engine config basalt/basalt-hy4.1-flash.json, as in the trial: --kv fp16, 131,072 context, one slot (a second
+    # request queues), DFly2.1 drafts.
+    # REASONING: its template has high (the default) and none only; low / medium / xhigh / max render as high.
+    # Measured 2026-12-26 beside an idle maya-deepseek (bench/results/hy41-basalt.jsonl, agent.jsonl): essay decode
+    # 52, 30K read 1,650-1,730, after 57-68; calc / ledger / sheet all pass. Loads in ~50 s.
+    checkEndpoint: /health
+    proxy: http://127.0.0.1:${PORT}
+    useModelName: hy4.1-flash
+    env:
+      - FREE_MODELS_NO_ENGINE_WAIT=1
+      - BASALT_DIR=/home/jim/lab/basalt-hy41
+      - LS_MODEL=Basalt-Hy4.1-Flash
+    cmd: >-
+      /home/jim/llama-swap/strata/free-models.sh Basalt-Q4KXL,Basalt-Qwen4-35B-MXFP8,Basalt-Muse-Glimmer-1.5,Basalt-Mistral-5-Nano,curator-grooming,curator-harvesting,gemma-4-31B-Q4-MTP
+      /home/jim/llama-swap/basalt/run-basalt.sh ${PORT} /home/jim/llama-swap/basalt/basalt-hy4.1-flash.json
+      GPU-d64df8cf-c877-b43d-d9a5-d6b0e38e504a,GPU-57bbb375-a61a-6662-e9c8-447b948f0833
+    aliases: [hy4]  # layout: subagent
+    filters:
+      setParams:
+        "max_tokens?": 16384
+        "reasoning_effort?": high
+      # layout: subagent-voice >>>
       # <<< layout: subagent-voice
 
   # Basalt-Qwen4-35B (Qwen4-35B-A3B, Basalt's NVFP4 pack on 5070 Ti + MSI) removed 2026-12-12 with the pack,
@@ -1291,6 +1321,7 @@ groups:
       - Basalt-Qwen4-35B-MXFP8
       - Basalt-Muse-Glimmer-1.5
       - Basalt-Mistral-5-Nano
+      - Basalt-Hy4.1-Flash
       # maya-glm was here 2026-11-06 (persistent); it moved to "beside-basalt" the same day
       # so it can be unloaded.
   "deepseek-max":

@@ -16,7 +16,7 @@ from pathlib import Path
 CONFIG = Path("/home/jim/llama-swap/config.yaml")
 VOICE = ['      setParamsByID:',
          '        # Home Assistant\'s voice alias (moves with `subagent`): reasoning_effort none, which',
-         '        # Glimmer and Nano both run as low (neither can switch thinking off).',
+         '        # Glimmer and Nano run as low (they can\'t switch thinking off) and Hy4.1 as off.',
          '        "subagent-voice":',
          '          reasoning_effort: none']
 
