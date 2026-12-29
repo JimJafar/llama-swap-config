@@ -121,7 +121,7 @@
           }
         },
         {
-          "id": "mistral-5-nano",
+          "id": "subagent",
           "input": [
             "text",
             "image"
@@ -167,7 +167,7 @@
           }
         },
         {
-          "id": "subagent",
+          "id": "hy4",
           "input": [
             "text",
             "image"
