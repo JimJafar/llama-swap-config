@@ -5,21 +5,21 @@ It powers off only while ~/.config/idle-check/enabled exists; without that file 
 "would shut down now". Run every 5 minutes by idle-check.timer (user unit). Colin powers
 Marvin back on (wake-marvin). `idle-check.py --report` sums up the log.
 
-Activity restarts the idle count: a POST to llama-swap, a busy GPU or CPU, typing in a
+Activity restarts the idle count: a model request to llama-swap, a busy GPU or CPU, typing in a
 terminal, a Claude / Codex / Pi transcript being written. A session that is merely open does
 not count (one Claude session is always open in tmux).
 Blockers only hold a shutdown back: backups, prune, package updates, big downloads. Marvin's
 backup runs hourly, so counting it as activity would mean never being idle for 60 minutes.
 Not seen: Samba clients and ClipCascade.
 """
-import collections, datetime, glob, json, os, re, subprocess, sys, time
+import collections, datetime, glob, json, os, subprocess, sys, time, urllib.error, urllib.request
 
 IDLE_MIN = int(os.environ.get("IDLE_MIN", "60"))
 HOME = os.path.expanduser("~")
 STATE_DIR = f"{HOME}/.local/state/idle-check"
 ENABLED = f"{HOME}/.config/idle-check/enabled"
 STATE, LOG = f"{STATE_DIR}/state.json", f"{STATE_DIR}/events.jsonl"
-SWAP_LOG = f"{HOME}/.pm2/logs/llama-swap-out.log"
+ACTIVITY = "http://127.0.0.1:8033/api/metrics/activity"
 TRANSCRIPTS = [f"{HOME}/.claude/projects", f"{HOME}/.codex/sessions", f"{HOME}/.pi/agent/sessions"]
 UNITS = ["marvin-backup.service", "restic-prune.service"]
 PROGRAMS = ["restic", "pacman", "makepkg", "aria2c", "curl", "wget", "rsync"]
@@ -30,24 +30,28 @@ def run(*cmd):
     return subprocess.run(cmd, capture_output=True, text=True, timeout=30).stdout
 
 
-def requests_since(state):
-    """New POST lines in llama-swap's log (its lines carry no time), as 'ip client' counts."""
-    st = os.stat(SWAP_LOG)
-    pos = state.get("log_pos", st.st_size)
-    if state.get("log_inode", st.st_ino) != st.st_ino or pos > st.st_size:
-        pos = 0  # rotated or truncated
-    seen = collections.Counter()
-    with open(SWAP_LOG, "rb") as f:
-        f.seek(pos)
-        for raw in f:
-            if not raw.endswith(b"\n"):
-                break
-            pos += len(raw)
-            m = re.search(r'Request (\S+) "POST (\S+)[^"]*" \d+ \d+ "([^" ]*)', raw.decode(errors="replace"))
-            if m:
-                seen[f"{m[1]} {m[3] or '?'} {m[2]}"] += 1
-    state["log_pos"], state["log_inode"] = pos, st.st_ino
-    return seen
+def requests_since(prev):
+    """Model requests finished since the last check: 'client path' counts and the newest one's time.
+
+    From llama-swap's activity list (in memory, newest first, reset when it restarts). Its log
+    stopped listing requests in v272. Only "not running" is tolerated: if an update moves or
+    reshapes the list, the check fails, and Marvin stays on, rather than seeing no requests.
+    """
+    seen, newest = collections.Counter(), 0
+    try:
+        with urllib.request.urlopen(ACTIVITY, timeout=10) as r:
+            entries = json.load(r)["data"]
+    except urllib.error.HTTPError:
+        raise
+    except OSError as e:
+        print(f"llama-swap not reachable, requests not checked: {e}", flush=True)
+        return seen, newest
+    for e in entries or []:
+        done = datetime.datetime.fromisoformat(e["timestamp"]).timestamp()
+        if done >= int(prev):  # whole seconds
+            seen[f"{e['src'].split(':', 1)[-1]} {e['req_path']}"] += 1
+            newest = max(newest, done)
+    return seen, newest
 
 
 def cpu_times():
@@ -138,10 +142,9 @@ def check():
     prev = state.get("last_check", now)
     why, last = [], state["last_active"]
 
-    reqs = requests_since(state)
-    if reqs:
-        why += [f"{n}x {who}" for who, n in reqs.most_common(5)]
-        last = now
+    reqs, newest = requests_since(prev)
+    why += [f"{n}x {who}" for who, n in reqs.most_common(5)]
+    last = max(last, min(newest, now))
     for tty in glob.glob("/dev/pts/[0-9]*"):
         typed = os.stat(tty).st_atime
         if typed > max(prev, last):
