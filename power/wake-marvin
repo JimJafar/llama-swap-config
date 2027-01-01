@@ -4,6 +4,7 @@
 #   wake-marvin             power on if off, then wait (up to 15 minutes)
 #   wake-marvin --no-wait   power on if off, then return
 #   wake-marvin --status    print On or Off, change nothing
+#   wake-marvin --off       shut down gracefully (as if its power button were pressed), then return
 # Login: ~/.config/wake-marvin/netrc (BMC user colin-wake, role Operator).
 set -euo pipefail
 BMC=https://192.168.1.72
@@ -18,12 +19,22 @@ bmc() { curl -sSk --fail-with-body --pinnedpubkey "$PIN" --netrc-file "$NETRC" -
 power() { bmc "$SYSTEM" | jq -er .PowerState; }
 
 case "${1:-}" in
-    ''|--no-wait|--status) ;;
-    *) sed -n '2,7s/^# \{0,1\}//p' "$0"; exit 2 ;;
+    ''|--no-wait|--status|--off) ;;
+    *) sed -n '2,8s/^# \{0,1\}//p' "$0"; exit 2 ;;
 esac
 
 state=$(power)
 if [ "${1:-}" = --status ]; then echo "$state"; exit; fi
+if [ "${1:-}" = --off ]; then
+    if [ "$state" = On ]; then
+        bmc -H 'Content-Type: application/json' -d '{"ResetType":"GracefulShutdown"}' \
+            "$SYSTEM/Actions/ComputerSystem.Reset" >/dev/null
+        echo "Marvin was on: shutdown sent."
+    else
+        echo "Marvin's power is already $state."
+    fi
+    exit
+fi
 if [ "$state" = Off ]; then
     bmc -H 'Content-Type: application/json' -d '{"ResetType":"On"}' \
         "$SYSTEM/Actions/ComputerSystem.Reset" >/dev/null
