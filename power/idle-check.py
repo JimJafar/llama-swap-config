@@ -7,12 +7,13 @@ Marvin back on (wake-marvin). `idle-check.py --report` sums up the log.
 
 Activity restarts the idle count: a model request to llama-swap, a busy GPU or CPU, typing in a
 terminal, a Claude / Codex / Pi transcript being written. A session that is merely open does
-not count (one Claude session is always open in tmux).
+not count (one Claude session is always open in tmux). Nor do Hermes's scheduled jobs: its
+inbox watcher runs every 30 minutes from 07:00 to 22:30 and would keep Marvin on all day.
 Blockers only hold a shutdown back: backups, prune, package updates, big downloads. Marvin's
 backup runs hourly, so counting it as activity would mean never being idle for 60 minutes.
 Not seen: Samba clients and ClipCascade.
 """
-import collections, datetime, glob, json, os, subprocess, sys, time, urllib.error, urllib.request
+import base64, collections, datetime, glob, json, os, subprocess, sys, time, urllib.error, urllib.request
 
 IDLE_MIN = int(os.environ.get("IDLE_MIN", "60"))
 HOME = os.path.expanduser("~")
@@ -20,6 +21,8 @@ STATE_DIR = f"{HOME}/.local/state/idle-check"
 ENABLED = f"{HOME}/.config/idle-check/enabled"
 STATE, LOG = f"{STATE_DIR}/state.json", f"{STATE_DIR}/events.jsonl"
 ACTIVITY = "http://127.0.0.1:8033/api/metrics/activity"
+CAPTURE = "http://127.0.0.1:8033/api/captures/"
+CRON_PROMPT = "[IMPORTANT: You are running as a scheduled cron job"  # Hermes, on Guybrush
 TRANSCRIPTS = [f"{HOME}/.claude/projects", f"{HOME}/.codex/sessions", f"{HOME}/.pi/agent/sessions"]
 UNITS = ["marvin-backup.service", "restic-prune.service"]
 PROGRAMS = ["restic", "pacman", "makepkg", "aria2c", "curl", "wget", "rsync"]
@@ -28,6 +31,17 @@ GPU_BUSY_PCT, CPU_BUSY_CORES = 10, 2.0
 
 def run(*cmd):
     return subprocess.run(cmd, capture_output=True, text=True, timeout=30).stdout
+
+
+def scheduled(entry):
+    """Whether a request is from a Hermes scheduled job, by its prompt. Unreadable: no, so it counts."""
+    try:
+        with urllib.request.urlopen(CAPTURE + entry["capture_id"], timeout=10) as r:
+            body = json.load(r)["req_body"]
+        messages = json.loads(base64.b64decode(body))["messages"]
+        return any(m["role"] == "user" and str(m["content"]).startswith(CRON_PROMPT) for m in messages)
+    except (OSError, ValueError, KeyError, TypeError):
+        return False
 
 
 def requests_since(prev):
@@ -49,6 +63,9 @@ def requests_since(prev):
     for e in entries or []:
         done = datetime.datetime.fromisoformat(e["timestamp"]).timestamp()
         if done >= int(prev):  # whole seconds
+            if scheduled(e):
+                print(f"ignored: scheduled Hermes job at {e['timestamp']}", flush=True)
+                continue
             seen[f"{e['src'].split(':', 1)[-1]} {e['req_path']}"] += 1
             newest = max(newest, done)
     return seen, newest
